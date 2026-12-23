@@ -497,7 +497,7 @@ export const services: Service[] = [
       "Export-oriented supplier of textile dyeing, washing, finishing, pretreatment, printing, and industrial chemicals.",
     intro:
       "Green Heaven Ltd. exports a broad portfolio of garments and textile chemicals—including dyeing, washing, finishing, pretreatment, printing auxiliaries, enzymes, silicone softeners, and industrial chemicals—to international markets.",
-    heroImage: "/assets/green-heaven-export-import-hero.jpg",
+    heroImage: "/assets/garments-textile-chemicals-exporter-hero.webp",
     icon: FlaskConical,
     category: "additional",
     offerings: [
