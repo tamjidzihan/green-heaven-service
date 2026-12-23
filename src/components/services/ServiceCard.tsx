@@ -20,7 +20,7 @@ export function ServiceCard({
   const cardStyle: CSSProperties = {
     ...style,
     ...(staggerIndex !== undefined
-      ? ({ "--stagger-delay": `${Math.min(staggerIndex * 60, 300)}ms` } as CSSProperties)
+      ? ({ "--stagger-delay": `${Math.min(staggerIndex * 50, 250)}ms` } as CSSProperties)
       : {}),
   };
 

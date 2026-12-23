@@ -13,13 +13,14 @@ type ParallaxBackgroundProps = {
 export function ParallaxBackground({
   src,
   images,
-  interval = 4000,
+  interval = 5000,
   className = "",
   activeIndex: controlledIndex,
   onIndexChange,
   paused = false,
 }: ParallaxBackgroundProps) {
   const backgroundRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const imageList = useMemo(
     () => (images && images.length > 0 ? images : src ? [src] : []),
     [images, src],
@@ -33,6 +34,16 @@ export function ParallaxBackground({
 
   const isControlled = typeof controlledIndex === "number";
   const currentIndex = isControlled ? controlledIndex : internalIndex;
+  const currentIndexRef = useRef(currentIndex);
+  const onIndexChangeRef = useRef(onIndexChange);
+
+  useEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
+
+  useEffect(() => {
+    onIndexChangeRef.current = onIndexChange;
+  }, [onIndexChange]);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -50,29 +61,34 @@ export function ParallaxBackground({
     });
   }, [imageList]);
 
-  // Automatic smooth transition (disabled when paused, hidden, or reduced motion is requested)
+  // Stable interval (does not reset on each slide tick; respects pause, visibility, and reduced motion)
   useEffect(() => {
     if (imageList.length <= 1 || paused || reducedMotion) return;
 
     const timer = window.setInterval(() => {
       if (document.hidden) return;
-      const nextIndex = (currentIndex + 1) % imageList.length;
-      if (isControlled && onIndexChange) {
-        onIndexChange(nextIndex);
+      const nextIndex = (currentIndexRef.current + 1) % imageList.length;
+      if (isControlled) {
+        onIndexChangeRef.current?.(nextIndex);
       } else {
         setInternalIndex(nextIndex);
       }
     }, interval);
 
     return () => window.clearInterval(timer);
-  }, [imageList.length, interval, isControlled, onIndexChange, currentIndex, paused, reducedMotion]);
+  }, [imageList.length, interval, isControlled, paused, reducedMotion]);
 
-  // Parallax scroll position tracking
+  // Direct GPU transform on a single inner track (no inherited CSS variable recalc storm)
   useEffect(() => {
     const background = backgroundRef.current;
-    if (!background) return;
+    const track = trackRef.current;
+    if (!background || !track) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotion) {
+      track.style.transform = "";
+      return;
+    }
+
     let animationFrame = 0;
 
     const updatePosition = () => {
@@ -81,25 +97,21 @@ export function ParallaxBackground({
         const bounds = background.getBoundingClientRect();
         const centerOffset =
           window.innerHeight / 2 - (bounds.top + bounds.height / 2);
-        const offset = reduceMotion.matches
-          ? 0
-          : Math.max(-22, Math.min(22, centerOffset * 0.035));
-        background.style.setProperty("--parallax-offset", `${offset}px`);
+        const offset = Math.max(-22, Math.min(22, centerOffset * 0.035));
+        track.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
       });
     };
 
     updatePosition();
     window.addEventListener("scroll", updatePosition, { passive: true });
     window.addEventListener("resize", updatePosition);
-    reduceMotion.addEventListener("change", updatePosition);
 
     return () => {
       cancelAnimationFrame(animationFrame);
       window.removeEventListener("scroll", updatePosition);
       window.removeEventListener("resize", updatePosition);
-      reduceMotion.removeEventListener("change", updatePosition);
     };
-  }, []);
+  }, [reducedMotion]);
 
   return (
     <div
@@ -107,22 +119,24 @@ export function ParallaxBackground({
       className={`hero-parallax ${className}`.trim()}
       ref={backgroundRef}
     >
-      {imageList.map((imgSrc, index) => {
-        const isActive = index === currentIndex;
-        return (
-          <img
-            key={imgSrc}
-            alt=""
-            className={`hero-parallax__image ${
-              isActive
-                ? "hero-parallax__image--active"
-                : "hero-parallax__image--inactive"
-            }`}
-            src={imgSrc}
-            loading={index === 0 ? "eager" : "lazy"}
-          />
-        );
-      })}
+      <div className="hero-parallax__track" ref={trackRef}>
+        {imageList.map((imgSrc, index) => {
+          const isActive = index === currentIndex;
+          return (
+            <img
+              key={imgSrc}
+              alt=""
+              className={`hero-parallax__image ${
+                isActive
+                  ? "hero-parallax__image--active"
+                  : "hero-parallax__image--inactive"
+              }`}
+              src={imgSrc}
+              loading={index === 0 ? "eager" : "lazy"}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }
