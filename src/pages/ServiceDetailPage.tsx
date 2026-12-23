@@ -13,7 +13,10 @@ import { Link, useParams } from "react-router-dom";
 import { ContactCta } from "../components/common/ContactCta";
 import { ScrollReveal } from "../components/common/ScrollReveal";
 import { Seo } from "../components/common/Seo";
+import { ChemicalExporterServiceDetails } from "../components/services/ChemicalExporterServiceDetails";
 import { CleaningServiceDetails } from "../components/services/CleaningServiceDetails";
+import { ContractorServiceDetails } from "../components/services/ContractorServiceDetails";
+import { DairyFarmServiceDetails } from "../components/services/DairyFarmServiceDetails";
 import { PestControlServiceDetails } from "../components/services/PestControlServiceDetails";
 import { SecurityServiceDetails } from "../components/services/SecurityServiceDetails";
 import { ServiceProfileHero } from "../components/services/ServiceProfileHero";
@@ -54,6 +57,12 @@ export function ServiceDetailPage() {
       <CleaningServiceDetails service={service} />
     ) : service.slug === "green-heaven-pest-control-service" ? (
       <PestControlServiceDetails service={service} />
+    ) : service.slug === "garments-textile-chemicals-exporter" ? (
+      <ChemicalExporterServiceDetails service={service} />
+    ) : service.slug === "first-class-contractor" ? (
+      <ContractorServiceDetails service={service} />
+    ) : service.slug === "green-heaven-dairy-farm-1" ? (
+      <DairyFarmServiceDetails service={service} />
     ) : null;
 
   return (
