@@ -121,7 +121,7 @@ export function RegisterPage() {
       <div className="auth-card">
         {/* Header */}
         <div className="auth-card__header">
-          <h2 className="auth-card__title">Create your account</h2>
+          <h1 className="auth-card__title">Create your account</h1>
           <p className="auth-card__subtitle">Get started with Green Heaven Service.</p>
         </div>
 

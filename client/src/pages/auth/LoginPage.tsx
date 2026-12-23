@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Mail, ArrowRight, Loader2, AlertCircle, X, HelpCircle, Phone } from "lucide-react";
 import { Seo } from "../../components/common/Seo";
 import { AuthFormField } from "../../components/auth/AuthFormField";
@@ -8,6 +8,7 @@ import { authService, type LoginCredentials } from "../../services/authService";
 import { company } from "../../data/company";
 
 export function LoginPage() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<LoginCredentials>({
     email: "",
     password: "",
@@ -19,6 +20,48 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
+  const forgotTriggerRef = useRef<HTMLButtonElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  const closeForgotModal = () => {
+    setShowForgotModal(false);
+    window.setTimeout(() => forgotTriggerRef.current?.focus(), 0);
+  };
+
+  useEffect(() => {
+    if (!showForgotModal) return;
+
+    const modal = modalRef.current;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusables = modal
+      ? Array.from(modal.querySelectorAll<HTMLElement>(focusableSelector))
+      : [];
+    focusables[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeForgotModal();
+        return;
+      }
+
+      if (event.key !== "Tab" || focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [showForgotModal]);
 
   // Email format validation helper
   const isValidEmail = (email: string) => {
@@ -70,9 +113,8 @@ export function LoginPage() {
         // Preserve email, clear password for security
         setFormData((prev) => ({ ...prev, password: "" }));
       } else if (response.data) {
-        // In the event a live backend is configured and returns success
-        // Handle post-login redirection or token storage per backend architecture
-        window.location.href = "/";
+        // Navigate via router once a live backend is configured and returns success
+        navigate("/");
       }
     } catch {
       setGeneralError("An unexpected error occurred. Please try again.");
@@ -91,7 +133,7 @@ export function LoginPage() {
       <div className="auth-card">
         {/* Header */}
         <div className="auth-card__header">
-          <h2 className="auth-card__title">Welcome back</h2>
+          <h1 className="auth-card__title">Welcome back</h1>
           <p className="auth-card__subtitle">Sign in to continue to your account.</p>
         </div>
 
@@ -136,6 +178,7 @@ export function LoginPage() {
                   setForgotEmail(formData.email);
                   setShowForgotModal(true);
                 }}
+                ref={forgotTriggerRef}
                 type="button"
               >
                 Forgot password?
@@ -209,20 +252,25 @@ export function LoginPage() {
           aria-labelledby="forgot-password-title"
           aria-modal="true"
           className="auth-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closeForgotModal();
+            }
+          }}
           role="dialog"
         >
-          <div className="auth-modal">
+          <div className="auth-modal" ref={modalRef}>
             <div className="auth-modal__header">
               <div className="auth-modal__title-row">
                 <HelpCircle aria-hidden="true" className="auth-modal__icon" size={20} />
-                <h3 className="auth-modal__title" id="forgot-password-title">
+                <h2 className="auth-modal__title" id="forgot-password-title">
                   Password Recovery
-                </h3>
+                </h2>
               </div>
               <button
                 aria-label="Close dialog"
                 className="auth-modal__close"
-                onClick={() => setShowForgotModal(false)}
+                onClick={closeForgotModal}
                 type="button"
               >
                 <X aria-hidden="true" size={18} />
@@ -260,7 +308,7 @@ export function LoginPage() {
               <div className="auth-modal__actions">
                 <button
                   className="button button--glass"
-                  onClick={() => setShowForgotModal(false)}
+                  onClick={closeForgotModal}
                   type="button"
                 >
                   Cancel

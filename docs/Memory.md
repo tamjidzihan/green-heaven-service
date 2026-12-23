@@ -124,14 +124,13 @@ clearly identified integration point or an intentional mailto fallback.
 
 ## 10. Current Assumptions and Open Questions
 
--   Official logo and approved brand colors are not confirmed.
+-   Official logo (`client/public/assets/greenheavenservice_logo.svg`) is confirmed; brand palette in `globals.css` uses the brand-green ramp.
 -   Website: https://greenheavenserviceltd.com/
 -   Hosting: Netlify
--   No backend/form provider has been specified.
+-   No backend/form provider has been specified (enquiry stays `mailto:`; `/login` & `/register` client portal returns `BACKEND_UNAVAILABLE` until `VITE_AUTH_API_URL` is configured).
 -   Bangla localization decision is pending.
 -   Additional service details require client validation.
--   Testimonial approval is unconfirmed; do not present displayed quotes as
-    verified until the client confirms them.
+-   Testimonial entries in `client/src/data/testimonials.ts` are **unconfirmed placeholders** and have been removed from public routes (`/` and `/about`) until approved by the client.
 
 ## 11. Update Policy
 

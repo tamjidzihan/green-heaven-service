@@ -177,3 +177,20 @@ than guessed.
 - Production URL/hosting, approved logo/brand colors and photography,
   Bangla localization, additional-activity scope, and any server-backed
   enquiry integration remain client decisions.
+
+## Audit Remediation — 2026-12-23
+
+-   [x] Removed unconfirmed placeholder testimonials (`TestimonialsSection`) from `/` and `/about` and labeled `testimonials.ts` as unconfirmed.
+-   [x] Removed artificial ~2.4s `InitialVisitIntro` splash loader from `Layout.tsx`, dead `client/src/components/ui/demo.tsx`, and commented-out `AboutPage` JSX.
+-   [x] Optimized `rafi-shwapno-kutir.png` (2.65 MB) → `rafi-shwapno-kutir.webp` (187.8 KB, 93% smaller).
+-   [x] Fixed `AuthDotWave` so `requestAnimationFrame` stops when `prefers-reduced-motion: reduce` or the tab is hidden.
+-   [x] Fixed `AuthLayout` / `LoginPage` / `RegisterPage` heading hierarchy (single `<h1>` visible on mobile & desktop) and replaced `window.location.href` with `useNavigate()`.
+-   [x] Added Escape dismissal, backdrop close, focus trap, and focus restoration to the `LoginPage` password-recovery modal.
+-   [x] Added outside-click dismissal to the desktop Services menu and removed the 3s auto-hide timer on `BackToTop`.
+-   [x] Fixed `Breadcrumbs` separator `aria-hidden`, `QualitySafetyPage` practice card `<h3>` hierarchy, and `role="region"` on labeled scroll containers.
+-   [x] Added WCAG 2.2.2 Pause/Play control, hover/focus pause, and reduced-motion disable to the hero slideshow (`ParallaxBackground.tsx` / `HomePage.tsx`).
+-   [x] Expanded hero slide indicators to `44×44px` hit boxes and mobile toggle/carousel buttons to `44×44px`.
+-   [x] Fixed chemical/vendor typos in `PestControlServiceDetails.tsx`, differentiated `HomePage` directory link copy, and included confirmed divisions in `ServiceDetailPage` `relatedServices`.
+-   [x] Harmonized 19 legacy blue/slate hex remnants to the brand-green palette, removed gradient headline text, removed infinite bounce keyframes, removed `transition: all`, removed resting `will-change`, removed header layout-property transitions, softened wildcard reduced-motion kill, merged duplicate `.hero-indicators`, and raised 27 `9px–11px` rules to a `12px` floor.
+-   [x] Reconciled `docs/Design.md`, `docs/Memory.md`, and `README.md` with the implemented app.
+-   [ ] Follow-up: Render/browser pass to measure exact pixel contrast ratios over hero photography and split `globals.css` (6,600 lines) into focused stylesheets if desired.

@@ -38,8 +38,9 @@ The frontend app uses Node.js and npm inside `client/`. The Vite development ser
 - `/quality-safety` — Quality and safety practices
 - `/contact` — Contact details and email-draft enquiry
 - `/privacy-policy` — Website privacy information
+- `/login`, `/register` — Planned client portal routes (pending backend API via `VITE_AUTH_API_URL`)
 
-Configure the production host to serve the SPA entry point for these direct routes.
+Production deployment is configured for Netlify at `https://greenheavenserviceltd.com/` (see `client/netlify.toml` for SPA fallback routing).
 
 ## Content, assets, and integrations
 
@@ -57,4 +58,4 @@ The office image is used as a neutral fallback where a suitable service-specific
 
 The enquiry form does not submit data to a server. It prepares a `mailto:` draft addressed to the confirmed company email; the visitor must send the message from their email application. No backend or form provider is configured.
 
-The production domain, hosting-specific privacy practices, official logo and brand colors, and Bangla localization remain to be confirmed. Detailed current scope also remains to be confirmed for Events Management, R.S Trading Corporation, Dairy Farm-1, Land Keeping, Export & Import, and First Class Contractor. The source profile additionally lists Green Heaven Trading and Green Heaven All Kinds of Supplier without detailed descriptions; outsourcing information is limited to a manpower-provision statement.
+Bangla localization and detailed current scope remain to be confirmed for Events Management, R.S Trading Corporation, Dairy Farm-1, Land Keeping, Export & Import, and First Class Contractor. The source profile additionally lists Green Heaven Trading and Green Heaven All Kinds of Supplier without detailed descriptions; outsourcing information is limited to a manpower-provision statement.

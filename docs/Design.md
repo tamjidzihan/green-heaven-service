@@ -39,16 +39,17 @@ Use these source values as the foundation for the cinematic hero and dark UI:
 | Ground | `#04060A` | Deepest dark surface, hero foreground, dark page sections |
 | Ink | `#F5F7FA` | Headings, navigation, metadata, button labels on dark surfaces |
 | Ink 2 | `#C3CAD6` | Body copy on dark surfaces |
-| Frost | `#8FB4D9` | Brand mark accent, focus ring, restrained interactive highlight |
+| Brand Accent (replaces Frost) | `#89D39D` (`--color-brand-300`) | Brand mark accent, highlights on dark surfaces |
+| Primary Brand Green | `#008A3C` (`--color-brand-600`) / `#007B35` (`--color-brand-700`) | Primary CTAs, active states, links |
 | Glass | `rgba(4, 6, 10, 0.44)` | Dark glass navigation and secondary actions |
 | Glass hairline | `rgba(245, 247, 250, 0.20)` | Thin glass borders |
 | Bone | `#F7F5EF` | Light page backgrounds and content surfaces |
-| Slate | `#18232D` | Dark panels and secondary dark surfaces |
-| Forest | `#244A3A` | Restrained supporting accent, used sparingly |
-| Muted | `#68737D` | Muted text on suitable light backgrounds only |
+| Deep Brand Slate | `#123522` (`--color-brand-950`) | Dark panels, secondary dark surfaces, primary text on light |
+| Forest | `#007B35` | Supporting brand accent |
+| Muted | `#56616B` | Muted text on suitable light backgrounds only |
 | Light border | `#D9DEE1` | Borders on light surfaces |
 
-The first five values are directly derived from the supplied GLOAM brief. Bone, slate, forest, muted, and light-border values are the corporate adaptation already established for this project; they are proposed design tokens, not confirmed official company brand colors.
+> **Palette note (updated 2026-12-23):** The implemented tokens in `client/src/styles/globals.css` use the Green Heaven brand-green ramp (matching the official logo `greenheavenservice_logo.svg`). Legacy slate/frost-blue values (`#8FB4D9`, `#18232D`, `#B8D0E7`, `#203848`, `#1398C7`) have been harmonized to this brand-green system.
 
 Example CSS variables:
 

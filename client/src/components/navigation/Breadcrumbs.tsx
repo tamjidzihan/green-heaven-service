@@ -10,9 +10,9 @@ export function Breadcrumbs({ current }: BreadcrumbsProps) {
     <nav aria-label="Breadcrumb" className="breadcrumbs">
       <ol>
         <li><Link to="/">Home</Link></li>
-        <li><ChevronRight aria-hidden="true" size={14} /></li>
+        <li aria-hidden="true"><ChevronRight size={14} /></li>
         <li><Link to="/services">Services</Link></li>
-        <li><ChevronRight aria-hidden="true" size={14} /></li>
+        <li aria-hidden="true"><ChevronRight size={14} /></li>
         <li aria-current="page">{current}</li>
       </ol>
     </nav>
