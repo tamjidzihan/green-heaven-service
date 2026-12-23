@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { ScrollReveal } from "../common/ScrollReveal";
 import { ServiceProfileHero } from "./ServiceProfileHero";
+import { ServiceSectionNav } from "./ServiceSectionNav";
 import type { Service } from "../../data/services";
 
 type PestControlServiceDetailsProps = {
@@ -106,6 +107,13 @@ const productNotes = [
   },
 ];
 
+const sectionLinks = [
+  { id: "overview", label: "Overview" },
+  { id: "methods", label: "Pests & methods" },
+  { id: "products", label: "Products list" },
+  { id: "strengths", label: "Strengths" },
+];
+
 export function PestControlServiceDetails({
   service,
 }: PestControlServiceDetailsProps) {
@@ -116,9 +124,17 @@ export function PestControlServiceDetails({
         variant="pest"
         eyebrow="Pest control"
         promise="The pest and the premises both shape the plan."
+        highlights={[
+          "Cockroach, rodent, insect & termite control",
+          "Pre- & post-construction termite services",
+          "Bait options for sensitive settings",
+        ]}
+        sectionLinks={sectionLinks}
       />
 
-      <section className="section pest-profile__intro">
+      <ServiceSectionNav links={sectionLinks} />
+
+      <section className="section pest-profile__intro" id="overview">
         <div className="site-container pest-profile__intro-layout">
           <ScrollReveal className="pest-profile__intro-copy">
             <p className="eyebrow">Start with identification</p>
@@ -146,6 +162,7 @@ export function PestControlServiceDetails({
       <section
         aria-labelledby="pest-methods-title"
         className="section pest-profile__methods"
+        id="methods"
       >
         <div className="site-container">
           <ScrollReveal className="section-heading pest-profile__heading">
@@ -177,6 +194,7 @@ export function PestControlServiceDetails({
       <section
         aria-labelledby="pest-products-title"
         className="section pest-profile__products"
+        id="products"
       >
         <div className="site-container">
           <ScrollReveal className="pest-profile__products-heading">
@@ -188,6 +206,9 @@ export function PestControlServiceDetails({
             </div>
             <FlaskConical aria-hidden="true" size={35} strokeWidth={1.3} />
           </ScrollReveal>
+          <p className="pest-profile__scroll-hint">
+            Swipe horizontally on smaller screens to view all columns.
+          </p>
           <div
             aria-label="Pest control products and equipment listed in the profile"
             className="pest-profile__table-wrap"
@@ -229,7 +250,7 @@ export function PestControlServiceDetails({
         </div>
       </section>
 
-      <section className="pest-profile__strengths">
+      <section className="pest-profile__strengths" id="strengths">
         <div className="site-container">
           <ScrollReveal className="pest-profile__strengths-inner">
             <div>

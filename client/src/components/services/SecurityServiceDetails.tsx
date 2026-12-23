@@ -1,20 +1,23 @@
 import {
-  Banknote,
+  ArrowRight,
   Building2,
   Camera,
   ClipboardCheck,
   Flame,
   GraduationCap,
   Handshake,
-  Plane,
+  Phone,
   Route,
   ScanSearch,
   ShieldCheck,
   UserRoundCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { Link } from "react-router-dom";
+import { company } from "../../data/company";
 import { ScrollReveal } from "../common/ScrollReveal";
 import { ServiceProfileHero } from "./ServiceProfileHero";
+import { ServiceSectionNav } from "./ServiceSectionNav";
 import type { Service } from "../../data/services";
 
 type SecurityServiceDetailsProps = {
@@ -114,6 +117,13 @@ const selectionSteps = [
   },
 ];
 
+const sectionLinks = [
+  { id: "overview", label: "Overview" },
+  { id: "capabilities", label: "Capabilities" },
+  { id: "specialist", label: "Specialist support" },
+  { id: "selection", label: "Selection & training" },
+];
+
 export function SecurityServiceDetails({
   service,
 }: SecurityServiceDetailsProps) {
@@ -124,9 +134,17 @@ export function SecurityServiceDetails({
         variant="security"
         eyebrow="Security & consultancy"
         promise="Security support that starts with understanding the site."
+        highlights={[
+          "Site surveys & threat assessment",
+          "Police verification & ex-Defence training",
+          "Escort, equipment & control headquarters",
+        ]}
+        sectionLinks={sectionLinks}
       />
 
-      <section className="section security-profile__overview">
+      <ServiceSectionNav links={sectionLinks} />
+
+      <section className="section security-profile__overview" id="overview">
         <div className="site-container">
           <ScrollReveal className="security-profile__overview-inner">
             <div className="security-profile__overview-heading">
@@ -146,6 +164,7 @@ export function SecurityServiceDetails({
       <section
         aria-labelledby="security-capabilities-title"
         className="section security-profile__capabilities"
+        id="capabilities"
       >
         <div className="site-container">
           <ScrollReveal className="section-heading security-profile__heading">
@@ -177,6 +196,7 @@ export function SecurityServiceDetails({
       <section
         aria-labelledby="security-specialist-title"
         className="section security-profile__specialist"
+        id="specialist"
       >
         <div className="site-container">
           <ScrollReveal className="security-profile__specialist-heading">
@@ -206,6 +226,7 @@ export function SecurityServiceDetails({
       <section
         aria-labelledby="security-selection-title"
         className="section security-profile__selection"
+        id="selection"
       >
         <div className="site-container security-profile__selection-layout">
           <ScrollReveal className="security-profile__selection-copy">
@@ -242,9 +263,14 @@ export function SecurityServiceDetails({
               <p className="eyebrow">Discuss your requirements</p>
               <h2>Start with the location, the risks, and the outcome you need.</h2>
             </div>
-            <div className="security-profile__closing-icons" aria-hidden="true">
-              <Banknote size={22} />
-              <Plane size={22} />
+            <div className="security-profile__closing-actions">
+              <Link className="button button--frost" to="/contact">
+                Request a quote <ArrowRight aria-hidden="true" size={16} />
+              </Link>
+              <a className="button button--glass" href={`tel:${company.hotline}`}>
+                <Phone aria-hidden="true" size={15} />
+                {company.hotline}
+              </a>
             </div>
           </ScrollReveal>
         </div>

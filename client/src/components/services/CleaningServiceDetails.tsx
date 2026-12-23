@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { ScrollReveal } from "../common/ScrollReveal";
 import { ServiceProfileHero } from "./ServiceProfileHero";
+import { ServiceSectionNav } from "./ServiceSectionNav";
 import type { Service } from "../../data/services";
 
 type CleaningServiceDetailsProps = {
@@ -112,6 +113,14 @@ const qualityChecks = [
   "Cleanliness throughout the premises",
 ];
 
+const sectionLinks = [
+  { id: "scope", label: "Scope" },
+  { id: "workplan", label: "Work plan" },
+  { id: "training", label: "7-day training" },
+  { id: "quality", label: "Quality & safety" },
+  { id: "terms", label: "Arrangements" },
+];
+
 export function CleaningServiceDetails({
   service,
 }: CleaningServiceDetailsProps) {
@@ -122,11 +131,20 @@ export function CleaningServiceDetails({
         variant="cleaning"
         eyebrow="Cleaning, housekeeping & janitorial"
         promise="A practical cleaning plan, shaped around your premises."
+        highlights={[
+          "Corporate, industrial, commercial & residential",
+          "Stated 7-day training program",
+          "Weekly checks & standby replacement staff",
+        ]}
+        sectionLinks={sectionLinks}
       />
+
+      <ServiceSectionNav links={sectionLinks} />
 
       <section
         aria-labelledby="cleaning-scope-title"
         className="section cleaning-profile__scope"
+        id="scope"
       >
         <div className="site-container">
           <ScrollReveal className="section-heading cleaning-profile__heading">
@@ -161,6 +179,7 @@ export function CleaningServiceDetails({
       <section
         aria-labelledby="cleaning-workplan-title"
         className="section cleaning-profile__workplan"
+        id="workplan"
       >
         <div className="site-container">
           <ScrollReveal className="cleaning-profile__workplan-intro">
@@ -194,6 +213,7 @@ export function CleaningServiceDetails({
       <section
         aria-labelledby="cleaning-training-title"
         className="section cleaning-profile__training"
+        id="training"
       >
         <div className="site-container cleaning-profile__training-layout">
           <ScrollReveal className="cleaning-profile__training-aside">
@@ -228,6 +248,7 @@ export function CleaningServiceDetails({
       <section
         aria-labelledby="cleaning-quality-title"
         className="section cleaning-profile__quality"
+        id="quality"
       >
         <div className="site-container cleaning-profile__quality-layout">
           <ScrollReveal className="cleaning-profile__quality-copy">
@@ -267,7 +288,7 @@ export function CleaningServiceDetails({
         </div>
       </section>
 
-      <section className="cleaning-profile__terms">
+      <section className="cleaning-profile__terms" id="terms">
         <div className="site-container">
           <ScrollReveal className="cleaning-profile__terms-heading">
             <p className="eyebrow">Planning the arrangement</p>
