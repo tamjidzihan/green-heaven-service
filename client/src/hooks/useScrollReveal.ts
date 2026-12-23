@@ -48,6 +48,14 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
 
     let timeoutId: number | undefined;
 
+    const handleMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+        observer.disconnect();
+        setIsRevealed(true);
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
@@ -70,11 +78,13 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
     );
 
     observer.observe(element);
+    reduceMotionQuery.addEventListener("change", handleMotionChange);
 
     return () => {
-      if (timeoutId) {
+      if (timeoutId !== undefined) {
         window.clearTimeout(timeoutId);
       }
+      reduceMotionQuery.removeEventListener("change", handleMotionChange);
       observer.disconnect();
     };
   }, [threshold, rootMargin, delay, disabled, isRevealed]);
