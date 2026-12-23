@@ -3,21 +3,21 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
   ClipboardCheck,
-  HelpCircle,
   ListChecks,
   MapPin,
   Phone,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { ContactCta } from "../components/common/ContactCta";
-import { ParallaxBackground } from "../components/common/ParallaxBackground";
 import { ScrollReveal } from "../components/common/ScrollReveal";
 import { Seo } from "../components/common/Seo";
-import { Breadcrumbs } from "../components/navigation/Breadcrumbs";
 import { CleaningServiceDetails } from "../components/services/CleaningServiceDetails";
 import { PestControlServiceDetails } from "../components/services/PestControlServiceDetails";
 import { SecurityServiceDetails } from "../components/services/SecurityServiceDetails";
+import { ServiceProfileHero } from "../components/services/ServiceProfileHero";
+import { ServiceSectionNav } from "../components/services/ServiceSectionNav";
 import { services } from "../data/services";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -29,7 +29,6 @@ export function ServiceDetailPage() {
 
   if (!service) return <NotFoundPage />;
 
-  const ServiceIcon = service.icon;
   const isAdditional = service.category === "additional";
   const relatedServices = services
     .filter(
@@ -38,6 +37,15 @@ export function ServiceDetailPage() {
         (item.category === "primary" || item.detailsConfirmed),
     )
     .slice(0, 3);
+
+  const genericSectionLinks = [
+    ...(service.companyProfile ? [{ id: "company-profile", label: "Overview" }] : []),
+    ...(service.offerings.length > 0 ? [{ id: "capabilities", label: "Capabilities" }] : []),
+    ...(service.project ? [{ id: "featured-project", label: "Project" }] : []),
+    ...(service.guides?.length ? [{ id: "service-guide", label: "Guide" }] : []),
+    ...(service.process?.length ? [{ id: "service-process-section", label: "Process" }] : []),
+    ...(service.faqs?.length ? [{ id: "faqs", label: "FAQs" }] : []),
+  ];
 
   const profileDetails =
     service.slug === "green-heaven-security-service" ? (
@@ -56,32 +64,34 @@ export function ServiceDetailPage() {
       />
       {profileDetails ?? (
         <>
-          <section className="detail-hero">
-            <ParallaxBackground src={service.heroImage} />
-            <div className="site-container">
-              <Breadcrumbs current={service.title} />
-              <div className="detail-hero__content">
-                <div>
-                  <p className="eyebrow">{isAdditional ? "Listed activity" : "Core service"}</p>
-                  <h1>{service.title}</h1>
-                  <p>{service.intro}</p>
-                  <Link className="button button--frost" to="/contact">
-                    Discuss your requirements <ArrowRight aria-hidden="true" size={16} />
-                  </Link>
-                </div>
-                <div aria-hidden="true" className="detail-hero__icon">
-                  <ServiceIcon size={112} strokeWidth={0.8} />
-                </div>
-              </div>
-            </div>
-          </section>
+          <ServiceProfileHero
+            eyebrow={isAdditional ? "Listed activity" : "Core service"}
+            highlights={
+              service.detailsConfirmed
+                ? service.offerings.slice(0, 3)
+                : ["Contact the company to confirm current scope"]
+            }
+            promise={
+              service.project
+                ? "Safe housing is our commitment."
+                : service.detailsConfirmed
+                  ? "Documented capabilities confirmed in the company profile."
+                  : "Scope and availability confirmed on enquiry."
+            }
+            sectionLinks={service.detailsConfirmed ? genericSectionLinks : []}
+            service={service}
+            variant="default"
+          />
 
           {service.detailsConfirmed ? (
             <>
+              <ServiceSectionNav links={genericSectionLinks} />
+
               {service.companyProfile && (
                 <section
                   aria-labelledby="company-profile-heading"
                   className="section section--bone"
+                  id="company-profile"
                 >
                   <div className="site-container service-profile">
                     <p className="eyebrow">Our approach</p>
@@ -96,7 +106,11 @@ export function ServiceDetailPage() {
               )}
 
               {service.offerings.length > 0 && (
-                <section aria-labelledby="service-capabilities" className="section section--bone">
+                <section
+                  aria-labelledby="service-capabilities"
+                  className="section section--bone"
+                  id="capabilities"
+                >
                   <ScrollReveal className="site-container service-detail__capabilities">
                     <div>
                       <p className="eyebrow">Service capabilities</p>
@@ -127,6 +141,7 @@ export function ServiceDetailPage() {
                 <section
                   aria-labelledby="service-project-heading"
                   className="section service-project"
+                  id="featured-project"
                 >
                   <div className="site-container service-project__grid">
                     <div className="service-project__visual">
@@ -137,8 +152,11 @@ export function ServiceDetailPage() {
                       <figure className="service-project__figure">
                         <img
                           alt={service.project.imageAlt}
+                          decoding="async"
+                          height={1100}
                           loading="lazy"
                           src={service.project.image}
+                          width={1041}
                         />
                         <figcaption>
                           <span>{service.project.name}</span>
@@ -188,6 +206,7 @@ export function ServiceDetailPage() {
                 <section
                   aria-labelledby="service-guide-heading"
                   className="section service-guide"
+                  id="service-guide"
                 >
                   <div className="site-container">
                     <ScrollReveal className="section-heading service-guide__heading">
@@ -221,7 +240,11 @@ export function ServiceDetailPage() {
               )}
 
               {service.process && service.process.length > 0 && (
-                <section aria-labelledby="service-process" className="section service-process">
+                <section
+                  aria-labelledby="service-process"
+                  className="section service-process"
+                  id="service-process-section"
+                >
                   <div className="site-container">
                     <ScrollReveal>
                       <div className="section-heading">
@@ -244,7 +267,11 @@ export function ServiceDetailPage() {
               )}
 
               {service.faqs && service.faqs.length > 0 && (
-                <section aria-labelledby="service-faqs" className="section section--bone">
+                <section
+                  aria-labelledby="service-faqs"
+                  className="section section--bone"
+                  id="faqs"
+                >
                   <ScrollReveal className="site-container service-faqs">
                     <div>
                       <p className="eyebrow">Helpful information</p>
@@ -259,7 +286,7 @@ export function ServiceDetailPage() {
                         <details className="service-faq" key={question}>
                           <summary>
                             <span>{question}</span>
-                            <HelpCircle aria-hidden="true" size={19} />
+                            <ChevronDown aria-hidden="true" className="service-faq__chevron" size={19} />
                           </summary>
                           <p>{answer}</p>
                         </details>

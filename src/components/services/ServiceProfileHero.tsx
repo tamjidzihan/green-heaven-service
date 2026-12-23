@@ -1,14 +1,22 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
+import { company } from "../../data/company";
+import type { Service } from "../../data/services";
 import { ParallaxBackground } from "../common/ParallaxBackground";
 import { Breadcrumbs } from "../navigation/Breadcrumbs";
-import type { Service } from "../../data/services";
+
+type HeroSectionLink = {
+  id: string;
+  label: string;
+};
 
 type ServiceProfileHeroProps = {
   service: Service;
-  variant: "security" | "cleaning" | "pest";
+  variant: "security" | "cleaning" | "pest" | "default";
   eyebrow: string;
   promise: string;
+  highlights?: string[];
+  sectionLinks?: HeroSectionLink[];
 };
 
 export function ServiceProfileHero({
@@ -16,6 +24,8 @@ export function ServiceProfileHero({
   variant,
   eyebrow,
   promise,
+  highlights = [],
+  sectionLinks = [],
 }: ServiceProfileHeroProps) {
   const ServiceIcon = service.icon;
 
@@ -29,13 +39,48 @@ export function ServiceProfileHero({
             <p className="eyebrow">{eyebrow}</p>
             <h1>{service.title}</h1>
             <p className="service-profile-hero__intro">{service.intro}</p>
-            <Link className="button button--frost" to="/contact">
-              Discuss your requirements <ArrowRight aria-hidden="true" size={16} />
-            </Link>
+            <div className="service-profile-hero__actions">
+              <Link className="button button--frost" to="/contact">
+                Discuss your requirements <ArrowRight aria-hidden="true" size={16} />
+              </Link>
+              <a className="button button--glass" href={`tel:${company.hotline}`}>
+                <Phone aria-hidden="true" size={15} />
+                Hotline {company.hotline}
+              </a>
+            </div>
           </div>
-          <aside className="service-profile-hero__signature">
-            <ServiceIcon aria-hidden="true" size={44} strokeWidth={1.2} />
-            <p>{promise}</p>
+
+          <aside aria-label="Service overview" className="service-profile-hero__panel">
+            <div className="service-profile-hero__panel-head">
+              <span aria-hidden="true" className="service-profile-hero__panel-icon">
+                <ServiceIcon size={22} strokeWidth={1.6} />
+              </span>
+              <span className="service-profile-hero__panel-label">
+                {service.category === "primary" ? "Core service" : "Listed activity"}
+              </span>
+            </div>
+            <p className="service-profile-hero__panel-promise">{promise}</p>
+
+            {highlights.length > 0 && (
+              <ul className="service-profile-hero__panel-list">
+                {highlights.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+
+            {sectionLinks.length > 0 && (
+              <div className="service-profile-hero__panel-nav">
+                <span>Jump to</span>
+                <div>
+                  {sectionLinks.map((link) => (
+                    <a href={`#${link.id}`} key={link.id}>
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </aside>
         </div>
       </div>
