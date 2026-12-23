@@ -32,18 +32,19 @@ Success means visitors can find accurate details for every division, verify comp
 - **Current public routes:** `/`, `/about`, `/services`, `/services/:slug` (11 divisions with legacy slug aliases supported), `/quality-safety`, `/contact`, `/privacy-policy`, and `*` (404).
 - **Confirmed contact & enquiry constraint:** Enquiries remain a client-side `mailto:` email draft with no server backend yet. Never display a false "sent successfully" state.
 - **Planned client portal (`/login`, `/register`):** Authentication routes and UI are in the codebase and planned as a client portal, currently pending backend API integration (`VITE_AUTH_API_URL` / `VITE_API_URL`). When unconfigured, auth actions must truthfully report `BACKEND_UNAVAILABLE`.
-- **11 divisions in exact sequence:**
+- **12 divisions in exact sequence:**
   1. Rafi Real Estate (`/services/rafi-real-estate`) — confirmed profile and featured project `Rafi Shwapno Kutir`
   2. Green Heaven Security Service (`/services/green-heaven-security-service`) — confirmed primary service
   3. Green Heaven Pest Control Service (`/services/green-heaven-pest-control-service`) — confirmed primary service
   4. Green Heaven Cleaning Service (`/services/green-heaven-cleaning-service`) — confirmed primary service
   5. Green Heaven Events Management Service (`/services/green-heaven-events-management-service`) — scope to confirm
   6. R.S Trading Corporation (`/services/rs-trading-corporation`) — scope to confirm
-  7. Green Heaven Dairy Farm-1 (`/services/green-heaven-dairy-farm-1`) — scope to confirm
+  7. Green Heaven Dairy Farm-1 (`/services/green-heaven-dairy-farm-1`) — clean Cow Shed Design Guide (commercial scope confirmed on enquiry)
   8. Green Heaven Land Keeping (`/services/green-heaven-land-keeping`) — scope to confirm
   9. Green Heaven Outsourcing (`/services/green-heaven-outsourcing`) — limited confirmed manpower-provision statement
   10. Green Heaven Export & Import (`/services/green-heaven-export-import`) — scope to confirm
-  11. First Class Contractor (`/services/first-class-contractor`) — scope to confirm
+  11. Garments & Textile Chemicals Exporter (`/services/garments-textile-chemicals-exporter`) — confirmed export profile (`Green Heaven Ltd.`, 6 product categories; ERC/TIN/BIN pending)
+  12. First Class Contractor (`/services/first-class-contractor`) — confirmed Construction & General Contracting corporate profile (newly established; banking objectives omitted)
 - **Content integrity constraint:** Do not fabricate client names, logos, testimonials, reviews, staff/project counts, awards, certifications, response times, pricing, or unconfirmed service scope.
 - **Open / undecided decisions:**
   - Bangla localization (undecided / potential future phase; initial release is English only).

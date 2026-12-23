@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Bug,
   Building2,
-
+  FlaskConical,
   Flower2,
   Globe,
   GraduationCap,
@@ -428,13 +428,24 @@ export const services: Service[] = [
     slug: "green-heaven-dairy-farm-1",
     aliases: ["dairy-farm"],
     title: "Green Heaven Dairy Farm-1",
-    shortDescription: scopeToConfirm,
-    intro: scopeToConfirmIntro,
+    shortDescription:
+      "Practical cow shed design and housing reference tailored to Bangladesh’s climate; confirm commercial scope directly.",
+    intro:
+      "Green Heaven Dairy Farm-1 presents a practical Cow Shed Design Guide covering 10-cow shed dimensions, head-to-head vs. tail-to-tail layouts, flooring slopes, feeding troughs, roofing, and east–west ventilation. Contact Green Heaven Service to confirm current farm products or operations.",
     heroImage: "/assets/green-heaven-dairy-farm-1-hero.jpg",
     icon: Tractor,
     category: "additional",
-    offerings: [],
-    approach: [],
+    offerings: [
+      "10-cow, two-row shed dimension planning (24 ft × 24 ft)",
+      "Head-to-head vs. tail-to-tail housing layout comparisons",
+      "Flooring slope, drainage, roofing, and ventilation guidance",
+      "Low-level feeding and water trough (Chari) design principles",
+    ],
+    approach: [
+      "Authored by Md. Rabiul Karim, Managing Director, Green Heaven Dairy Farm Unit-1.",
+      "Intended as a technical housing reference; confirm current farm products and availability on enquiry.",
+    ],
+    detailsConfirmed: true,
   },
   {
     slug: "green-heaven-land-keeping",
@@ -480,14 +491,47 @@ export const services: Service[] = [
     approach: [],
   },
   {
+    slug: "garments-textile-chemicals-exporter",
+    title: "Garments & Textile Chemicals Exporter",
+    shortDescription:
+      "Export-oriented supplier of textile dyeing, washing, finishing, pretreatment, printing, and industrial chemicals.",
+    intro:
+      "Green Heaven Ltd. exports a broad portfolio of garments and textile chemicals—including dyeing, washing, finishing, pretreatment, printing auxiliaries, enzymes, silicone softeners, and industrial chemicals—to international markets.",
+    heroImage: "/assets/green-heaven-export-import-hero.jpg",
+    icon: FlaskConical,
+    category: "additional",
+    offerings: [
+      "Textile dyeing & printing chemicals",
+      "Garments washing enzymes & softeners",
+      "Textile pretreatment & finishing chemicals",
+      "Industrial chemicals & export documentation support",
+    ],
+    approach: [
+      "Focuses on product specifications, SDS/MSDS, COA where applicable, proper packaging, labeling, and safe handling.",
+      "Serves textile and garments markets across Asia, Turkey, and other international destinations.",
+    ],
+    detailsConfirmed: true,
+  },
+  {
     slug: "first-class-contractor",
     title: "First Class Contractor",
-    shortDescription: scopeToConfirm,
-    intro: scopeToConfirmIntro,
+    shortDescription:
+      "Civil construction, infrastructure development, government and private contracting, and material supply in Bangladesh.",
+    intro:
+      "Green Heaven Construction & General Contracting is a newly established construction and general contracting company in Bangladesh serving government, semi-government, autonomous, and private sector organizations with an eight-step supervised delivery approach.",
     heroImage: "/assets/first-class-contractor-hero.jpg",
     icon: HardHat,
     category: "additional",
-    offerings: [],
-    approach: [],
+    offerings: [
+      "Civil construction (residential, commercial, industrial & institutional)",
+      "Infrastructure development (roads, drainage, culverts & embankments)",
+      "Government & private sector contracting",
+      "Construction material supply, electrical, plumbing & labor services",
+    ],
+    approach: [
+      "Follows an eight-step project management sequence from planning and technical assessment through supervision and handover.",
+      "Intends to participate in eligible government and private tenders under applicable procurement regulations.",
+    ],
+    detailsConfirmed: true,
   },
 ];
