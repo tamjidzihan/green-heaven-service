@@ -139,9 +139,9 @@ export function AuthLayout() {
             </div>
 
             {/* Heading */}
-            <h1 className="auth-brand-heading">
+            <h2 className="auth-brand-heading">
               Security. Service. Trust.
-            </h1>
+            </h2>
 
             {/* Factual Statement */}
             <p className="auth-brand-statement">
@@ -155,7 +155,7 @@ export function AuthLayout() {
                   <ShieldCheck aria-hidden="true" size={22} />
                 </div>
                 <div>
-                  <h2 className="auth-glass-card__title">Operational Vigilance</h2>
+                  <h3 className="auth-glass-card__title">Operational Vigilance</h3>
                   <p className="auth-glass-card__subtitle">{company.slogan}</p>
                 </div>
               </div>

@@ -97,7 +97,7 @@ export function QualitySafetyPage() {
               >
                 <span className="practice-card__number">0{index + 1}</span>
                 <span className="practice-card__icon"><Icon aria-hidden="true" size={23} /></span>
-                <h2>{title}</h2>
+                <h3>{title}</h3>
                 <p>{text}</p>
               </article>
             ))}

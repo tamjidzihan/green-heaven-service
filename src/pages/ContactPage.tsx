@@ -86,7 +86,7 @@ export function ContactPage() {
               <ArrowUpRight aria-hidden="true" size={20} />
             </div>
             <p className="contact-form__note">
-              This form opens a draft in your email application. It does not send information until you choose to send that email.
+              This form opens a draft in your email application. It does not send information until you choose to send that email. Provide either an email address or a phone number.
             </p>
             <div className="form-row">
               <label>

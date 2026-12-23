@@ -56,6 +56,7 @@ export function TestimonialsSection() {
         aria-label="Client testimonials"
         className="testimonials-viewport"
         ref={trackRef}
+        role="region"
         tabIndex={0}
       >
         {testimonials.map((testimonial) => (

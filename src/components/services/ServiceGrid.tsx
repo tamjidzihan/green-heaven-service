@@ -78,6 +78,7 @@ export function ServiceGrid({
       aria-label={horizontal ? "Browse services horizontally" : undefined}
       className={`service-grid gh-reveal-group${isRevealed ? " is-revealed" : ""}${horizontal ? " service-grid--horizontal" : ""}${isDragging ? " is-dragging" : ""} ${className}`.trim()}
       id={horizontal ? id : undefined}
+      role={horizontal ? "region" : undefined}
       onClickCapture={(event) => {
         if (!suppressClick.current) return;
         event.preventDefault();

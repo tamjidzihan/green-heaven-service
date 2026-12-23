@@ -7,6 +7,7 @@ type ParallaxBackgroundProps = {
   className?: string;
   activeIndex?: number;
   onIndexChange?: (index: number) => void;
+  paused?: boolean;
 };
 
 export function ParallaxBackground({
@@ -16,6 +17,7 @@ export function ParallaxBackground({
   className = "",
   activeIndex: controlledIndex,
   onIndexChange,
+  paused = false,
 }: ParallaxBackgroundProps) {
   const backgroundRef = useRef<HTMLDivElement>(null);
   const imageList = useMemo(
@@ -23,9 +25,21 @@ export function ParallaxBackground({
     [images, src],
   );
   const [internalIndex, setInternalIndex] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false,
+  );
 
   const isControlled = typeof controlledIndex === "number";
   const currentIndex = isControlled ? controlledIndex : internalIndex;
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const handleChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    query.addEventListener("change", handleChange);
+    return () => query.removeEventListener("change", handleChange);
+  }, []);
 
   // Preload images to prevent blank frames or transition flashes
   useEffect(() => {
@@ -36,11 +50,12 @@ export function ParallaxBackground({
     });
   }, [imageList]);
 
-  // Automatic smooth transition with interval (defaults to 3s / 3000ms)
+  // Automatic smooth transition (disabled when paused, hidden, or reduced motion is requested)
   useEffect(() => {
-    if (imageList.length <= 1) return;
+    if (imageList.length <= 1 || paused || reducedMotion) return;
 
-    const timer = setInterval(() => {
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
       const nextIndex = (currentIndex + 1) % imageList.length;
       if (isControlled && onIndexChange) {
         onIndexChange(nextIndex);
@@ -49,8 +64,8 @@ export function ParallaxBackground({
       }
     }, interval);
 
-    return () => clearInterval(timer);
-  }, [imageList.length, interval, isControlled, onIndexChange, currentIndex]);
+    return () => window.clearInterval(timer);
+  }, [imageList.length, interval, isControlled, onIndexChange, currentIndex, paused, reducedMotion]);
 
   // Parallax scroll position tracking
   useEffect(() => {

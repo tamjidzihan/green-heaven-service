@@ -48,6 +48,19 @@ export function SiteHeader() {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
+  useEffect(() => {
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      const menu = servicesMenuRef.current;
+      if (!menu?.open) return;
+      if (!menu.contains(event.target as Node)) {
+        menu.open = false;
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
+
   return (
     <header
       className={`site-header${isHome ? " site-header--hero" : ""}${

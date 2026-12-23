@@ -105,7 +105,7 @@ export const services: Service[] = [
     ],
     project: {
       name: "Rafi Shwapno Kutir",
-      image: "/assets/rafi-shwapno-kutir.png",
+      image: "/assets/rafi-shwapno-kutir.webp",
       imageAlt: "Rafi Shwapno Kutir residential building",
       address:
         "Road No. 02, House No. 01, Modhu Haji Riverview, Keraniganj, Dhaka.",

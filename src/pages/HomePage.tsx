@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ContactCta } from "../components/common/ContactCta";
 import { SectionHeading } from "../components/common/SectionHeading";
@@ -7,7 +7,6 @@ import { Seo } from "../components/common/Seo";
 import { ParallaxBackground } from "../components/common/ParallaxBackground";
 import { ScrollReveal } from "../components/common/ScrollReveal";
 import { ManagingDirectorSection } from "../components/sections/ManagingDirectorSection";
-import { TestimonialsSection } from "../components/sections/TestimonialsSection";
 import { company } from "../data/company";
 import { services } from "../data/services";
 import { ServiceCard } from "@/components/services/ServiceCard";
@@ -39,11 +38,15 @@ const HERO_SLIDES = [
 
 export function HomePage() {
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const [isUserPaused, setIsUserPaused] = useState(false);
+  const [isHeroHovered, setIsHeroHovered] = useState(false);
+  const [isHeroFocused, setIsHeroFocused] = useState(false);
   const heroImageSources = HERO_SLIDES.map((slide) => slide.src);
   const coreServices = services.filter((service) => service.category === "primary");
   const otherActivities = services.filter(
     (service) => service.category === "additional",
   );
+  const isSlideshowPaused = isUserPaused || isHeroHovered || isHeroFocused;
 
   return (
     <>
@@ -51,13 +54,24 @@ export function HomePage() {
         title="Green Heaven Service | Protection You Trust"
         description="Discover security, cleaning and housekeeping, pest control, and other services from Green Heaven Service in Bangladesh."
       />
-      <section className="home-hero">
+      <section
+        className="home-hero"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsHeroFocused(false);
+          }
+        }}
+        onFocus={() => setIsHeroFocused(true)}
+        onMouseEnter={() => setIsHeroHovered(true)}
+        onMouseLeave={() => setIsHeroHovered(false)}
+      >
         <ParallaxBackground
           className="home-hero__background"
           images={heroImageSources}
-          interval={4000}
+          interval={5000}
           activeIndex={activeHeroIndex}
           onIndexChange={setActiveHeroIndex}
+          paused={isSlideshowPaused}
         />
         <div aria-hidden="true" className="home-hero__haze" />
         <div aria-hidden="true" className="home-hero__floor" />
@@ -86,15 +100,23 @@ export function HomePage() {
           <div className="home-hero__bottom">
             <div
               className="hero-indicators"
-              role="tablist"
+              role="group"
               aria-label="Background image slides"
             >
+              <button
+                type="button"
+                className="hero-pause-btn"
+                aria-label={isUserPaused ? "Resume background slideshow" : "Pause background slideshow"}
+                aria-pressed={isUserPaused}
+                onClick={() => setIsUserPaused((prev) => !prev)}
+              >
+                {isUserPaused ? <Play aria-hidden="true" size={14} /> : <Pause aria-hidden="true" size={14} />}
+              </button>
               {HERO_SLIDES.map((slide, index) => (
                 <button
                   key={slide.src}
                   type="button"
-                  role="tab"
-                  aria-selected={index === activeHeroIndex}
+                  aria-pressed={index === activeHeroIndex}
                   aria-label={`Slide ${index + 1}: ${slide.title}`}
                   title={slide.title}
                   className={`hero-indicator-dot${index === activeHeroIndex ? " hero-indicator-dot--active" : ""
@@ -118,7 +140,7 @@ export function HomePage() {
               title="All services & business divisions."
             />
             <Link className="text-link" to="/services">
-              All services <ArrowUpRight aria-hidden="true" size={17} />
+              View full directory <ArrowUpRight aria-hidden="true" size={17} />
             </Link>
           </ScrollReveal>
 
@@ -164,7 +186,6 @@ export function HomePage() {
           </div>
         </ScrollReveal>
       </section>
-      <TestimonialsSection />
       <ContactCta />
     </>
   );

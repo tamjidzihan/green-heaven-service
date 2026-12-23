@@ -11,7 +11,6 @@ import { PageIntro } from "../components/common/PageIntro";
 import { ScrollReveal } from "../components/common/ScrollReveal";
 import { Seo } from "../components/common/Seo";
 import { ManagingDirectorSection } from "../components/sections/ManagingDirectorSection";
-import { TestimonialsSection } from "../components/sections/TestimonialsSection";
 import { company } from "../data/company";
 import { services } from "../data/services";
 import { SectionHeading } from "@/components/common/SectionHeading";
@@ -86,53 +85,6 @@ export function AboutPage() {
 
       <ManagingDirectorSection />
 
-      {/* <section className="section section--bone about-portfolio">
-        <div className="site-container">
-          <ScrollReveal>
-            <div className="section-heading">
-              <p className="eyebrow">Business portfolio</p>
-              <h2>Core services and other listed activities.</h2>
-              <p className="section-heading__description">
-                Explore the three services described in detail in the company
-                profile. Other concerns are listed as such; their current
-                services and availability should be confirmed with the company.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <p className="about-portfolio__label">Core services</p>
-          <div className="service-grid about-portfolio__core">
-            {coreServices.map((service, index) => (
-              <ServiceCard
-                key={service.slug}
-                service={service}
-                staggerIndex={index}
-              />
-            ))}
-          </div>
-
-          <p className="about-portfolio__label about-portfolio__label--additional">
-            Other listed business concerns
-          </p>
-          <div className="service-grid about-portfolio__other">
-            {otherActivities.map((service, index) => (
-              <ServiceCard
-                key={service.slug}
-                service={service}
-                staggerIndex={index}
-              />
-            ))}
-          </div>
-
-          <p className="about-portfolio__note">
-            The company profile also lists “Green Heaven Trading” and “Green
-            Heaven All Kinds of Supplier.” Their specific scope is not detailed
-            in the available materials; contact the company to confirm current
-            information.
-          </p>
-        </div>
-      </section> */}
-
       <section className="section section--bone" id="services">
         <div className="site-container">
           <ScrollReveal className="section-heading-row">
@@ -189,7 +141,6 @@ export function AboutPage() {
         </ScrollReveal>
       </section>
 
-      <TestimonialsSection />
       <ContactCta />
     </>
   );

@@ -65,32 +65,32 @@ const productNotes = [
   {
     pest: "Adult mosquitoes and larvae",
     equipment: "Spray machine",
-    product: "Primiphos methyl",
+    product: "Pirimiphos-methyl",
     holder: "Syngenta (Bangladesh) Ltd.",
   },
   {
     pest: "Adult mosquitoes",
     equipment: "Fogging machine",
-    product: "Lambada Cyhalothrin",
+    product: "Lambda-cyhalothrin",
     holder: "Syngenta (Bangladesh) Ltd.",
   },
   {
     pest: "Flies",
     equipment: "Fogging machine",
-    product: "ETOC & Sumithrin (d-Phenothin)",
-    holder: "Novertis (Bangladesh) Ltd.",
+    product: "ETOC & Sumithrin (d-Phenothrin)",
+    holder: "Novartis (Bangladesh) Ltd.",
   },
   {
     pest: "Cockroaches",
     equipment: "Gel",
-    product: "Hydromethyinon",
+    product: "Hydramethylnon",
     holder: "Safeway Pest Control",
   },
   {
     pest: "Rats",
     equipment: "Glue board, trap, kill trap, tracking tiles",
     product: "Bromadiolone",
-    holder: "Novertise (Bangladesh) Ltd.",
+    holder: "Novartis (Bangladesh) Ltd.",
   },
   {
     pest: "Snakes",

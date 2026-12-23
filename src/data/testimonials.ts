@@ -1,3 +1,4 @@
+// Unconfirmed placeholder entries — do NOT render on public pages until approved by the client.
 export interface Testimonial {
   id: string;
   quote: string;

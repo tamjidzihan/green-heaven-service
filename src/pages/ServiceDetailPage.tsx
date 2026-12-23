@@ -34,10 +34,8 @@ export function ServiceDetailPage() {
   const relatedServices = services
     .filter(
       (item) =>
-        item.category === "primary" &&
         item.slug !== service.slug &&
-        (service.category === "additional" ||
-          item.category === service.category),
+        (item.category === "primary" || item.detailsConfirmed),
     )
     .slice(0, 3);
 
