@@ -1,38 +1,52 @@
 import { useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  ClipboardCheck,
+  GraduationCap,
+  Pause,
+  Play,
+  SearchCheck,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { ContactCta } from "../components/common/ContactCta";
-import { SectionHeading } from "../components/common/SectionHeading";
-import { Seo } from "../components/common/Seo";
 import { ParallaxBackground } from "../components/common/ParallaxBackground";
 import { ScrollReveal } from "../components/common/ScrollReveal";
+import { SectionHeading } from "../components/common/SectionHeading";
+import { Seo } from "../components/common/Seo";
 import { ManagingDirectorSection } from "../components/sections/ManagingDirectorSection";
+import { ServiceCard } from "@/components/services/ServiceCard";
 import { company } from "../data/company";
 import { services } from "../data/services";
-import { ServiceCard } from "@/components/services/ServiceCard";
-
-
 
 const HERO_SLIDES = [
+  { src: "/assets/security-hero.jpg", title: "Security Services" },
+  { src: "/assets/cleaning-hero.jpg", title: "Cleaning & Housekeeping" },
+  { src: "/assets/facility-hero.jpg", title: "Facility Management" },
+  { src: "/assets/landscaping-hero.jpg", title: "Landscaping & Gardening" },
+  { src: "/assets/dairy-hero.jpg", title: "Agricultural & Dairy Farm" },
+];
+
+
+const QUALITY_PILLARS = [
   {
-    src: "/assets/security-hero.jpg",
-    title: "Security Services",
+    icon: SearchCheck,
+    title: "Site assessment first",
+    description:
+      "Security surveys and cleaning risk assessments map site requirements before personnel are assigned.",
   },
   {
-    src: "/assets/cleaning-hero.jpg",
-    title: "Cleaning & Housekeeping",
+    icon: GraduationCap,
+    title: "Prepared personnel",
+    description:
+      "Security training led by ex-Defence professionals, alongside a stated seven-day cleaning training program.",
   },
   {
-    src: "/assets/facility-hero.jpg",
-    title: "Facility Management",
-  },
-  {
-    src: "/assets/landscaping-hero.jpg",
-    title: "Landscaping & Gardening",
-  },
-  {
-    src: "/assets/dairy-hero.jpg",
-    title: "Agricultural & Dairy Farm",
+    icon: ClipboardCheck,
+    title: "Ongoing supervision",
+    description:
+      "Project coordinators, quality-control sheets, standby cleaning staff, and regular customer follow-up.",
   },
 ];
 
@@ -43,9 +57,7 @@ export function HomePage() {
   const [isHeroFocused, setIsHeroFocused] = useState(false);
   const heroImageSources = HERO_SLIDES.map((slide) => slide.src);
   const coreServices = services.filter((service) => service.category === "primary");
-  const otherActivities = services.filter(
-    (service) => service.category === "additional",
-  );
+  const otherActivities = services.filter((service) => service.category === "additional");
   const isSlideshowPaused = isUserPaused || isHeroHovered || isHeroFocused;
 
   return (
@@ -76,9 +88,12 @@ export function HomePage() {
         <div aria-hidden="true" className="home-hero__haze" />
         <div aria-hidden="true" className="home-hero__floor" />
         <div aria-hidden="true" className="home-hero__crown" />
+
         <div className="site-container home-hero__content">
           <div className="home-hero__copy">
-            <p className="hero-eyebrow"><span /> Serving Bangladesh since {company.established}</p>
+            <p className="hero-eyebrow">
+              <span aria-hidden="true" /> Serving Bangladesh since {company.established}
+            </p>
             <h1>
               <span className="hero-title-line">Protection You Trust.</span>
               <span className="hero-title-line hero-title-line--accent">
@@ -97,6 +112,7 @@ export function HomePage() {
               </Link>
             </div>
           </div>
+
           <div className="home-hero__bottom">
             <div
               className="hero-indicators"
@@ -110,7 +126,11 @@ export function HomePage() {
                 aria-pressed={isUserPaused}
                 onClick={() => setIsUserPaused((prev) => !prev)}
               >
-                {isUserPaused ? <Play aria-hidden="true" size={14} /> : <Pause aria-hidden="true" size={14} />}
+                {isUserPaused ? (
+                  <Play aria-hidden="true" size={14} />
+                ) : (
+                  <Pause aria-hidden="true" size={14} />
+                )}
               </button>
               {HERO_SLIDES.map((slide, index) => (
                 <button
@@ -119,20 +139,22 @@ export function HomePage() {
                   aria-pressed={index === activeHeroIndex}
                   aria-label={`Slide ${index + 1}: ${slide.title}`}
                   title={slide.title}
-                  className={`hero-indicator-dot${index === activeHeroIndex ? " hero-indicator-dot--active" : ""
-                    }`}
+                  className={`hero-indicator-dot${
+                    index === activeHeroIndex ? " hero-indicator-dot--active" : ""
+                  }`}
                   onClick={() => setActiveHeroIndex(index)}
                 />
               ))}
             </div>
             <a className="hero-scroll" href="#services">
-              <span>Scroll to explore</span><ArrowDown aria-hidden="true" size={15} />
+              <span>Scroll to explore</span>
+              <ArrowDown aria-hidden="true" size={15} />
             </a>
           </div>
         </div>
       </section>
       <section className="section section--bone" id="services">
-        <div className="site-container ">
+        <div className="site-container">
           <ScrollReveal className="section-heading-row">
             <SectionHeading
               description="Explore security, cleaning, pest control, and Rafi Real Estate. The remaining business concerns are listed with clear notes where their scope needs confirmation."
@@ -147,11 +169,7 @@ export function HomePage() {
           <p className="about-portfolio__label">Core services</p>
           <div className="service-grid about-portfolio__core">
             {coreServices.map((service, index) => (
-              <ServiceCard
-                key={service.slug}
-                service={service}
-                staggerIndex={index}
-              />
+              <ServiceCard key={service.slug} service={service} staggerIndex={index} />
             ))}
           </div>
 
@@ -160,32 +178,45 @@ export function HomePage() {
           </p>
           <div className="service-grid about-portfolio__other">
             {otherActivities.map((service, index) => (
-              <ServiceCard
-                key={service.slug}
-                service={service}
-                staggerIndex={index}
-              />
+              <ServiceCard key={service.slug} service={service} staggerIndex={index} />
             ))}
           </div>
         </div>
       </section>
+
       <ManagingDirectorSection />
+
       <section className="section section--bone quality-preview">
-        <ScrollReveal className="site-container quality-preview__inner">
-          <div>
-            <p className="eyebrow">Quality & safety</p>
-            <h2>Good service begins with a clear understanding of the site.</h2>
-          </div>
-          <div className="quality-preview__copy">
-            <p>
-              Site evaluations, risk assessment, staff training, schedules, and quality checks are among the practices described by the company.
-            </p>
-            <Link className="text-link" to="/quality-safety">
-              How we work <ArrowUpRight aria-hidden="true" size={17} />
-            </Link>
-          </div>
-        </ScrollReveal>
+        <div className="site-container">
+          <ScrollReveal className="quality-preview__inner">
+            <div>
+              <p className="eyebrow">Quality & safety</p>
+              <h2>Good service begins with a clear understanding of the site.</h2>
+            </div>
+            <div className="quality-preview__copy">
+              <p>
+                Site evaluations, risk assessment, staff training, schedules, and quality checks are among the practices described in the company profile.
+              </p>
+              <Link className="text-link" to="/quality-safety">
+                How we work <ArrowUpRight aria-hidden="true" size={17} />
+              </Link>
+            </div>
+          </ScrollReveal>
+
+          <ScrollReveal className="quality-preview__pillars" stagger>
+            {QUALITY_PILLARS.map(({ icon: Icon, title, description }) => (
+              <article className="quality-pillar gh-reveal-item" key={title}>
+                <span aria-hidden="true" className="quality-pillar__icon">
+                  <Icon size={20} strokeWidth={1.6} />
+                </span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </article>
+            ))}
+          </ScrollReveal>
+        </div>
       </section>
+
       <ContactCta />
     </>
   );
