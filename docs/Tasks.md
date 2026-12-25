@@ -213,4 +213,5 @@ than guessed.
     -   Deleted dead `InitialVisitIntro.tsx`, `ripple-circles.tsx`, orphaned `green-heaven-events-management-service-hero.jpg` (`91.5 KB`), and unused `ripplePulse` / `introFadeIn` keyframes.
     -   Cleaned up `craft-floor.md` micro-eyebrows/sequential card badges on the 3 new division components (`ChemicalExporterServiceDetails`, `ContractorServiceDetails`, `EventsManagementServiceDetails`).
     -   Verified all 21 `/assets/*` references resolve cleanly on disk (`0` missing).
+-   [x] Added shared GPU scroll parallax (`useHeroParallax` hook) for both background imagery and foreground text across all scrollable heroes (`HomePage`, `PageIntro`, `ServiceProfileHero`, `NotFoundPage`) with zero edge bleed (`inset: -64px 0`), separate wrapper layers so entry animations never conflict, and full `prefers-reduced-motion: reduce` support.
 -   [ ] Follow-up: Live browser visual & contrast QA (blocked: Chrome remote debugging at `chrome://inspect/#remote-debugging` is not enabled yet), and optional split of `globals.css` into focused stylesheets.

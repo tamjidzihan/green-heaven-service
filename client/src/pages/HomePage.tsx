@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -17,6 +17,7 @@ import { SectionHeading } from "../components/common/SectionHeading";
 import { Seo } from "../components/common/Seo";
 import { ManagingDirectorSection } from "../components/sections/ManagingDirectorSection";
 import { ServiceCard } from "@/components/services/ServiceCard";
+import { useHeroParallax } from "../hooks/useHeroParallax";
 import { company } from "../data/company";
 import { services } from "../data/services";
 
@@ -59,7 +60,24 @@ export function HomePage() {
   const [isUserPaused, setIsUserPaused] = useState(false);
   const [isHeroHovered, setIsHeroHovered] = useState(false);
   const [isHeroFocused, setIsHeroFocused] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const heroBgRef = useRef<HTMLDivElement>(null);
+  const heroTextRef = useRef<HTMLDivElement>(null);
+  const heroBottomRef = useRef<HTMLDivElement>(null);
   const isSlideshowPaused = isUserPaused || isHeroHovered || isHeroFocused;
+
+  useHeroParallax({
+    heroRef,
+    bgRef: heroBgRef,
+    textRef: heroTextRef,
+    secondaryRef: heroBottomRef,
+    bgDistance: 58,
+    bgScaleGain: 0.04,
+    textDistance: 36,
+    textMinOpacity: 0.42,
+    secondaryDistance: 14,
+    secondaryMinOpacity: 0.35,
+  });
 
   return (
     <>
@@ -77,6 +95,7 @@ export function HomePage() {
         onFocus={() => setIsHeroFocused(true)}
         onMouseEnter={() => setIsHeroHovered(true)}
         onMouseLeave={() => setIsHeroHovered(false)}
+        ref={heroRef}
       >
         <ParallaxBackground
           className="home-hero__background"
@@ -85,36 +104,39 @@ export function HomePage() {
           activeIndex={activeHeroIndex}
           onIndexChange={setActiveHeroIndex}
           paused={isSlideshowPaused}
+          trackRef={heroBgRef}
         />
         <div aria-hidden="true" className="home-hero__haze" />
         <div aria-hidden="true" className="home-hero__floor" />
         <div aria-hidden="true" className="home-hero__crown" />
 
         <div className="site-container home-hero__content">
-          <div className="home-hero__copy">
-            <p className="hero-eyebrow">
-              <span aria-hidden="true" /> Serving Bangladesh since {company.established}
-            </p>
-            <h1>
-              <span className="hero-title-line">Protection You Trust.</span>
-              <span className="hero-title-line hero-title-line--accent">
-                Service You Can Rely On.
-              </span>
-            </h1>
-            <p className="home-hero__description">
-              Security, cleaning and housekeeping, pest control, and supporting services for your workplace and property.
-            </p>
-            <div className="home-hero__actions">
-              <Link className="button button--frost" to="/contact">
-                Request a quote <ArrowUpRight aria-hidden="true" size={17} />
-              </Link>
-              <Link className="button button--glass" to="/services">
-                Explore services <ArrowRight aria-hidden="true" size={16} />
-              </Link>
+          <div className="hero-parallax-layer" ref={heroTextRef}>
+            <div className="home-hero__copy">
+              <p className="hero-eyebrow">
+                <span aria-hidden="true" /> Serving Bangladesh since {company.established}
+              </p>
+              <h1>
+                <span className="hero-title-line">Protection You Trust.</span>
+                <span className="hero-title-line hero-title-line--accent">
+                  Service You Can Rely On.
+                </span>
+              </h1>
+              <p className="home-hero__description">
+                Security, cleaning and housekeeping, pest control, and supporting services for your workplace and property.
+              </p>
+              <div className="home-hero__actions">
+                <Link className="button button--frost" to="/contact">
+                  Request a quote <ArrowUpRight aria-hidden="true" size={17} />
+                </Link>
+                <Link className="button button--glass" to="/services">
+                  Explore services <ArrowRight aria-hidden="true" size={16} />
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="home-hero__bottom">
+          <div className="home-hero__bottom" ref={heroBottomRef}>
             <div
               className="hero-indicators"
               role="group"
