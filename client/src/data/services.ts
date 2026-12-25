@@ -404,13 +404,25 @@ export const services: Service[] = [
     slug: "green-heaven-events-management-service",
     aliases: ["event-management"],
     title: "Green Heaven Events Management Service",
-    shortDescription: scopeToConfirm,
-    intro: scopeToConfirmIntro,
-    heroImage: "/assets/green-heaven-events-management-service-hero.jpg",
+    shortDescription:
+      "Nationwide event planning, coordination, and logistics for corporate, government, social, and promotional programs.",
+    intro:
+      "Green Heaven provides comprehensive event planning, organizing, coordination, and execution services across Bangladesh for government bodies, ministries, corporate organizations, NGOs, and private clients.",
+    heroImage: "/assets/events-hero-conference-hall.webp",
     icon: Handshake,
     category: "additional",
-    offerings: [],
-    approach: [],
+    offerings: [
+      "Corporate meetings, conferences, AGMs, seminars & product launches",
+      "Government programs, National Day celebrations & inaugurations",
+      "Social & private events (weddings, receptions, anniversaries & gatherings)",
+      "Trade fairs, exhibitions, road shows & promotional campaigns",
+      "Stage, lighting, sound, LED, photography, seating, generator & catering logistics",
+    ],
+    approach: [
+      "Focuses on customized planning, cost-effective packages, timely execution, quality supervision, and dedicated client support.",
+      "Nationwide service area across Bangladesh; confirm exact production scope and availability on enquiry.",
+    ],
+    detailsConfirmed: true,
   },
   {
     slug: "rs-trading-corporation",

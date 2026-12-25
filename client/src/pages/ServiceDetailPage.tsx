@@ -17,6 +17,7 @@ import { ChemicalExporterServiceDetails } from "../components/services/ChemicalE
 import { CleaningServiceDetails } from "../components/services/CleaningServiceDetails";
 import { ContractorServiceDetails } from "../components/services/ContractorServiceDetails";
 import { DairyFarmServiceDetails } from "../components/services/DairyFarmServiceDetails";
+import { EventsManagementServiceDetails } from "../components/services/EventsManagementServiceDetails";
 import { PestControlServiceDetails } from "../components/services/PestControlServiceDetails";
 import { SecurityServiceDetails } from "../components/services/SecurityServiceDetails";
 import { ServiceProfileHero } from "../components/services/ServiceProfileHero";
@@ -63,6 +64,8 @@ export function ServiceDetailPage() {
       <ContractorServiceDetails service={service} />
     ) : service.slug === "green-heaven-dairy-farm-1" ? (
       <DairyFarmServiceDetails service={service} />
+    ) : service.slug === "green-heaven-events-management-service" ? (
+      <EventsManagementServiceDetails service={service} />
     ) : null;
 
   return (
