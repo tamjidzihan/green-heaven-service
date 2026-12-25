@@ -206,4 +206,11 @@ than guessed.
     -   Updated **Green Heaven Events Management Service** (`/services/green-heaven-events-management-service`) with 5 service categories (30 items), vision/mission, 6 core values, 7 strengths, and 8 target client groups (fixed email/phone typos and truncated phrases).
     -   Renamed and optimized all 4 images to fast-loading WebP assets (`events-hero-conference-hall.webp` 94.1 KB, `events-auditorium-stage.webp` 52.1 KB with bottom-right watermark cropped, `events-wedding-stage.webp` 116.9 KB, `events-coordination-planning.webp` 40.8 KB) with lazy-loaded showcase gallery and illustrative captions.
     -   Updated counts: 12 divisions (`3` core + `9` additional), `9` detailed profiles, `3` remaining scope-to-confirm (`R.S Trading Corporation`, `Green Heaven Land Keeping`, `Green Heaven Export & Import`).
--   [ ] Follow-up: Render/browser pass to measure exact pixel contrast ratios over hero photography and split `globals.css` into focused stylesheets if desired.
+-   [x] Skills compliance pass (`vercel-react-best-practices`, `impeccable` `craft-floor.md`, cleanup):
+    -   Added route-level `React.lazy` + `Suspense` code-splitting in `App.tsx` and per-division lazy loading in `ServiceDetailPage.tsx` (main JS bundle dropped `365.48 kB` → `232.02 kB`, CSS `139.76 kB` → `130.38 kB`).
+    -   Hoisted static arrays/filters outside components (`HomePage.tsx`, `ServicesPage.tsx`) and replaced linear slug search with an O(1) `Map` (`SERVICE_BY_SLUG` in `ServiceDetailPage.tsx`).
+    -   Confirmed passive scroll listeners and derived-boolean scroll state across `SiteHeader`, `BackToTop`, and `ParallaxBackground`.
+    -   Deleted dead `InitialVisitIntro.tsx`, `ripple-circles.tsx`, orphaned `green-heaven-events-management-service-hero.jpg` (`91.5 KB`), and unused `ripplePulse` / `introFadeIn` keyframes.
+    -   Cleaned up `craft-floor.md` micro-eyebrows/sequential card badges on the 3 new division components (`ChemicalExporterServiceDetails`, `ContractorServiceDetails`, `EventsManagementServiceDetails`).
+    -   Verified all 21 `/assets/*` references resolve cleanly on disk (`0` missing).
+-   [ ] Follow-up: Live browser visual & contrast QA (blocked: Chrome remote debugging at `chrome://inspect/#remote-debugging` is not enabled yet), and optional split of `globals.css` into focused stylesheets.

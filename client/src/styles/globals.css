@@ -870,32 +870,21 @@ svg {
   }
 }
 
-/* Ripple circles animation */
-@keyframes ripplePulse {
-
-  0%,
-  100% {
-    transform: scale(0.94);
-    opacity: 0.35;
-  }
-
-  50% {
-    transform: scale(1.06);
-    opacity: 1;
-  }
+.route-fallback {
+  min-height: 45svh;
+  background: var(--bone);
 }
 
-/* Smooth entrance for the intro overlay */
-@keyframes introFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .route-transition {
@@ -7306,6 +7295,22 @@ svg {
   color: var(--muted);
   font-size: 14.5px;
   line-height: 1.72;
+}
+
+.division-card-subhead {
+  margin: 0 0 10px;
+  color: var(--color-brand-800);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.division-count-meta {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
 }
 
 .division-notice-card {

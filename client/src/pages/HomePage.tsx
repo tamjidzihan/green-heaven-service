@@ -28,6 +28,10 @@ const HERO_SLIDES = [
   { src: "/assets/dairy-hero.jpg", title: "Agricultural & Dairy Farm" },
 ];
 
+const HERO_IMAGE_SOURCES = HERO_SLIDES.map((slide) => slide.src);
+const CORE_SERVICES = services.filter((service) => service.category === "primary");
+const OTHER_ACTIVITIES = services.filter((service) => service.category === "additional");
+
 
 const QUALITY_PILLARS = [
   {
@@ -55,9 +59,6 @@ export function HomePage() {
   const [isUserPaused, setIsUserPaused] = useState(false);
   const [isHeroHovered, setIsHeroHovered] = useState(false);
   const [isHeroFocused, setIsHeroFocused] = useState(false);
-  const heroImageSources = HERO_SLIDES.map((slide) => slide.src);
-  const coreServices = services.filter((service) => service.category === "primary");
-  const otherActivities = services.filter((service) => service.category === "additional");
   const isSlideshowPaused = isUserPaused || isHeroHovered || isHeroFocused;
 
   return (
@@ -79,7 +80,7 @@ export function HomePage() {
       >
         <ParallaxBackground
           className="home-hero__background"
-          images={heroImageSources}
+          images={HERO_IMAGE_SOURCES}
           interval={5000}
           activeIndex={activeHeroIndex}
           onIndexChange={setActiveHeroIndex}
@@ -168,7 +169,7 @@ export function HomePage() {
 
           <p className="about-portfolio__label">Core services</p>
           <div className="service-grid about-portfolio__core">
-            {coreServices.map((service, index) => (
+            {CORE_SERVICES.map((service, index) => (
               <ServiceCard key={service.slug} service={service} staggerIndex={index} />
             ))}
           </div>
@@ -177,7 +178,7 @@ export function HomePage() {
             Other listed business concerns
           </p>
           <div className="service-grid about-portfolio__other">
-            {otherActivities.map((service, index) => (
+            {OTHER_ACTIVITIES.map((service, index) => (
               <ServiceCard key={service.slug} service={service} staggerIndex={index} />
             ))}
           </div>

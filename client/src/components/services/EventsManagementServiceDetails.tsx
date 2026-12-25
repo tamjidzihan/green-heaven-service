@@ -201,14 +201,14 @@ export function EventsManagementServiceDetails({
 
           <ScrollReveal className="division-vm-stack">
             <article className="division-info-card">
-              <p className="eyebrow">Our vision</p>
+              <h3 className="division-card-subhead">Our vision</h3>
               <p>
                 To become one of the most trusted and recognized event
                 management and corporate service providers in Bangladesh.
               </p>
             </article>
             <article className="division-info-card">
-              <p className="eyebrow">Our mission</p>
+              <h3 className="division-card-subhead">Our mission</h3>
               <p>
                 To provide innovative, reliable, and professional event
                 management solutions that exceed client expectations through
@@ -237,12 +237,9 @@ export function EventsManagementServiceDetails({
           </ScrollReveal>
 
           <ScrollReveal className="division-card-grid division-card-grid--3" stagger>
-            {eventCategories.map(({ icon: Icon, title, items }, index) => (
+            {eventCategories.map(({ icon: Icon, title, items }) => (
               <article className="division-catalog-card gh-reveal-item" key={title}>
                 <div className="division-catalog-card__head">
-                  <span className="division-index">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
                   <Icon aria-hidden="true" size={20} strokeWidth={1.6} />
                 </div>
                 <h3>{title}</h3>

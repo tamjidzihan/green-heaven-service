@@ -201,7 +201,7 @@ export function ContractorServiceDetails({
             </div>
             <div className="division-vm-stack">
               <article className="division-info-card">
-                <p className="eyebrow">Our vision</p>
+                <h3 className="division-card-subhead">Our vision</h3>
                 <p>
                   To become one of the most trusted and recognized construction
                   and contracting companies in Bangladesh by delivering
@@ -209,7 +209,7 @@ export function ContractorServiceDetails({
                 </p>
               </article>
               <article className="division-info-card">
-                <p className="eyebrow">Our mission</p>
+                <h3 className="division-card-subhead">Our mission</h3>
                 <ul className="division-check-list">
                   {missionItems.map((item) => (
                     <li key={item}>
@@ -243,12 +243,9 @@ export function ContractorServiceDetails({
           </ScrollReveal>
 
           <ScrollReveal className="division-card-grid division-card-grid--3" stagger>
-            {activityGroups.map(({ icon: Icon, title, items }, index) => (
+            {activityGroups.map(({ icon: Icon, title, items }) => (
               <article className="division-catalog-card gh-reveal-item" key={title}>
                 <div className="division-catalog-card__head">
-                  <span className="division-index">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
                   <Icon aria-hidden="true" size={20} strokeWidth={1.6} />
                 </div>
                 <h3>{title}</h3>

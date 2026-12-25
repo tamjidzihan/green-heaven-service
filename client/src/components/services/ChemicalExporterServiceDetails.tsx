@@ -199,7 +199,7 @@ export function ChemicalExporterServiceDetails({
             </div>
             <div className="division-vm-stack">
               <article className="division-info-card">
-                <p className="eyebrow">Our vision</p>
+                <h3 className="division-card-subhead">Our vision</h3>
                 <p>
                   To become a trusted global exporter of garments and textile
                   chemicals by establishing strong international business
@@ -207,7 +207,7 @@ export function ChemicalExporterServiceDetails({
                 </p>
               </article>
               <article className="division-info-card">
-                <p className="eyebrow">Our mission</p>
+                <h3 className="division-card-subhead">Our mission</h3>
                 <ul className="division-check-list">
                   {missionItems.map((item) => (
                     <li key={item}>
@@ -273,13 +273,13 @@ export function ChemicalExporterServiceDetails({
           </ScrollReveal>
 
           <ScrollReveal className="division-card-grid division-card-grid--3" key={selectedCategory} stagger>
-            {visibleCategories.map((category, index) => (
+            {visibleCategories.map((category) => (
               <article className="division-catalog-card gh-reveal-item" key={category.id}>
                 <div className="division-catalog-card__head">
-                  <span className="division-index">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
                   <FlaskConical aria-hidden="true" size={20} strokeWidth={1.6} />
+                  <span className="division-count-meta">
+                    {category.items.length} products
+                  </span>
                 </div>
                 <h3>{category.title}</h3>
                 <ul className="division-tag-list">
