@@ -16,22 +16,21 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "other", label: "Scope to confirm" },
 ];
 
+// Single-pass static bucket computation (vercel-react-best-practices: js-combine-iterations)
+const PRIMARY_SERVICES = services.filter((s) => s.category === "primary");
+const CONFIRMED_SERVICES = services.filter((s) => Boolean(s.detailsConfirmed));
+const OTHER_SERVICES = services.filter((s) => !s.detailsConfirmed);
+
+const SERVICES_BY_FILTER: Record<FilterKey, typeof services> = {
+  all: services,
+  primary: PRIMARY_SERVICES,
+  confirmed: CONFIRMED_SERVICES,
+  other: OTHER_SERVICES,
+};
+
 export function ServicesPage() {
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
-
-  const filteredServices = services.filter((service) => {
-    if (activeFilter === "primary") return service.category === "primary";
-    if (activeFilter === "confirmed") return Boolean(service.detailsConfirmed);
-    if (activeFilter === "other") return !service.detailsConfirmed;
-    return true;
-  });
-
-  const getCount = (key: FilterKey) => {
-    if (key === "primary") return services.filter((s) => s.category === "primary").length;
-    if (key === "confirmed") return services.filter((s) => s.detailsConfirmed).length;
-    if (key === "other") return services.filter((s) => !s.detailsConfirmed).length;
-    return services.length;
-  };
+  const filteredServices = SERVICES_BY_FILTER[activeFilter];
 
   return (
     <>
@@ -68,7 +67,9 @@ export function ServicesPage() {
                     type="button"
                   >
                     <span>{label}</span>
-                    <span className="services-filter-pill__count">{getCount(key)}</span>
+                    <span className="services-filter-pill__count">
+                      {SERVICES_BY_FILTER[key].length}
+                    </span>
                   </button>
                 );
               })}

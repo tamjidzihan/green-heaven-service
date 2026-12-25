@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Suspense, lazy, type CSSProperties } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,23 +13,61 @@ import { Link, useParams } from "react-router-dom";
 import { ContactCta } from "../components/common/ContactCta";
 import { ScrollReveal } from "../components/common/ScrollReveal";
 import { Seo } from "../components/common/Seo";
-import { ChemicalExporterServiceDetails } from "../components/services/ChemicalExporterServiceDetails";
-import { CleaningServiceDetails } from "../components/services/CleaningServiceDetails";
-import { ContractorServiceDetails } from "../components/services/ContractorServiceDetails";
-import { DairyFarmServiceDetails } from "../components/services/DairyFarmServiceDetails";
-import { EventsManagementServiceDetails } from "../components/services/EventsManagementServiceDetails";
-import { PestControlServiceDetails } from "../components/services/PestControlServiceDetails";
-import { SecurityServiceDetails } from "../components/services/SecurityServiceDetails";
 import { ServiceProfileHero } from "../components/services/ServiceProfileHero";
 import { ServiceSectionNav } from "../components/services/ServiceSectionNav";
-import { services } from "../data/services";
+import { services, type Service } from "../data/services";
 import { NotFoundPage } from "./NotFoundPage";
+
+const SecurityServiceDetails = lazy(() =>
+  import("../components/services/SecurityServiceDetails").then((m) => ({
+    default: m.SecurityServiceDetails,
+  })),
+);
+const CleaningServiceDetails = lazy(() =>
+  import("../components/services/CleaningServiceDetails").then((m) => ({
+    default: m.CleaningServiceDetails,
+  })),
+);
+const PestControlServiceDetails = lazy(() =>
+  import("../components/services/PestControlServiceDetails").then((m) => ({
+    default: m.PestControlServiceDetails,
+  })),
+);
+const ChemicalExporterServiceDetails = lazy(() =>
+  import("../components/services/ChemicalExporterServiceDetails").then((m) => ({
+    default: m.ChemicalExporterServiceDetails,
+  })),
+);
+const ContractorServiceDetails = lazy(() =>
+  import("../components/services/ContractorServiceDetails").then((m) => ({
+    default: m.ContractorServiceDetails,
+  })),
+);
+const DairyFarmServiceDetails = lazy(() =>
+  import("../components/services/DairyFarmServiceDetails").then((m) => ({
+    default: m.DairyFarmServiceDetails,
+  })),
+);
+const EventsManagementServiceDetails = lazy(() =>
+  import("../components/services/EventsManagementServiceDetails").then((m) => ({
+    default: m.EventsManagementServiceDetails,
+  })),
+);
+
+// O(1) lookup map including legacy route aliases (js-index-maps)
+const SERVICE_BY_SLUG = new Map<string, Service>();
+for (const item of services) {
+  SERVICE_BY_SLUG.set(item.slug, item);
+  if (item.aliases) {
+    for (const alias of item.aliases) {
+      SERVICE_BY_SLUG.set(alias, item);
+    }
+  }
+}
 
 export function ServiceDetailPage() {
   const { slug } = useParams();
-  const service = services.find(
-    (item) => item.slug === slug || item.aliases?.includes(slug ?? ""),
-  );
+  const service = slug ? SERVICE_BY_SLUG.get(slug) : undefined;
 
   if (!service) return <NotFoundPage />;
 
@@ -74,7 +112,17 @@ export function ServiceDetailPage() {
         title={`${service.title} | Green Heaven Service`}
         description={service.shortDescription}
       />
-      {profileDetails ?? (
+      {profileDetails ? (
+        <Suspense
+          fallback={
+            <div aria-busy="true" className="route-fallback" role="status">
+              <span className="sr-only">Loading service details…</span>
+            </div>
+          }
+        >
+          {profileDetails}
+        </Suspense>
+      ) : (
         <>
           <ServiceProfileHero
             eyebrow={isAdditional ? "Listed activity" : "Core service"}
