@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthLayout } from "../components/auth/AuthLayout";
+import { PageLoader } from "../components/common/PageLoader";
 import { Layout } from "../components/layout/Layout";
 import { HomePage } from "../pages/HomePage";
 
@@ -33,16 +34,7 @@ const RegisterPage = lazy(() =>
 );
 
 function RouteFallback() {
-  return (
-    <div
-      aria-busy="true"
-      aria-live="polite"
-      className="route-fallback"
-      role="status"
-    >
-      <span className="sr-only">Loading page…</span>
-    </div>
-  );
+  return <PageLoader isRouteFallback label="Loading page…" phase="loading" />;
 }
 
 export function App() {

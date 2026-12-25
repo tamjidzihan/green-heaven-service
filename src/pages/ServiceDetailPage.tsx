@@ -115,7 +115,12 @@ export function ServiceDetailPage() {
       {profileDetails ? (
         <Suspense
           fallback={
-            <div aria-busy="true" className="route-fallback" role="status">
+            <div
+              aria-busy="true"
+              className="route-fallback"
+              data-route-loading="true"
+              role="status"
+            >
               <span className="sr-only">Loading service details…</span>
             </div>
           }
