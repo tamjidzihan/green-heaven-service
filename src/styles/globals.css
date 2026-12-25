@@ -808,8 +808,13 @@ svg {
 
 .hero-parallax__track {
   position: absolute;
-  inset: -32px 0;
-  height: calc(100% + 64px);
+  inset: -64px 0;
+  height: calc(100% + 128px);
+  transform-origin: center center;
+}
+
+.hero-parallax-layer {
+  min-width: 0;
 }
 
 .hero-parallax__image {
@@ -5488,6 +5493,8 @@ svg {
   .mobile-nav,
   .hero-parallax__track,
   .hero-parallax__image,
+  .hero-parallax-layer,
+  .home-hero__bottom,
   .button,
   .button svg,
   .header-quote,

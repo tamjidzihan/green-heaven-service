@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 type ParallaxBackgroundProps = {
   src?: string;
@@ -8,6 +8,8 @@ type ParallaxBackgroundProps = {
   activeIndex?: number;
   onIndexChange?: (index: number) => void;
   paused?: boolean;
+  /** Optional external track ref driven by useHeroParallax (skips duplicate scroll listener) */
+  trackRef?: RefObject<HTMLDivElement>;
 };
 
 export function ParallaxBackground({
@@ -18,9 +20,11 @@ export function ParallaxBackground({
   activeIndex: controlledIndex,
   onIndexChange,
   paused = false,
+  trackRef: externalTrackRef,
 }: ParallaxBackgroundProps) {
   const backgroundRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const internalTrackRef = useRef<HTMLDivElement>(null);
+  const trackRef = externalTrackRef ?? internalTrackRef;
   const imageList = useMemo(
     () => (images && images.length > 0 ? images : src ? [src] : []),
     [images, src],
@@ -78,10 +82,11 @@ export function ParallaxBackground({
     return () => window.clearInterval(timer);
   }, [imageList.length, interval, isControlled, paused, reducedMotion]);
 
-  // Direct GPU transform on a single inner track (no inherited CSS variable recalc storm)
+  // Fallback direct GPU transform when not driven by an external useHeroParallax hook
   useEffect(() => {
+    if (externalTrackRef) return;
     const background = backgroundRef.current;
-    const track = trackRef.current;
+    const track = internalTrackRef.current;
     if (!background || !track) return;
 
     if (reducedMotion) {
@@ -97,7 +102,7 @@ export function ParallaxBackground({
         const bounds = background.getBoundingClientRect();
         const centerOffset =
           window.innerHeight / 2 - (bounds.top + bounds.height / 2);
-        const offset = Math.max(-22, Math.min(22, centerOffset * 0.035));
+        const offset = Math.max(-32, Math.min(32, centerOffset * 0.05));
         track.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
       });
     };
@@ -111,7 +116,7 @@ export function ParallaxBackground({
       window.removeEventListener("scroll", updatePosition);
       window.removeEventListener("resize", updatePosition);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, externalTrackRef]);
 
   return (
     <div
