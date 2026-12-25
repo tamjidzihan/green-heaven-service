@@ -5858,7 +5858,11 @@ svg {
 [id="dimensions"],
 [id="layouts"],
 [id="feeding-floor"],
-[id="shelter"] {
+[id="shelter"],
+[id="events-services"],
+[id="gallery"],
+[id="why-choose"],
+[id="clients"] {
   scroll-margin-top: 126px;
 }
 
@@ -7638,5 +7642,74 @@ svg {
   .division-catalog-card,
   .division-dark-card {
     padding: 22px;
+  }
+}
+
+.division-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.division-gallery-card {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-fast) var(--ease-out-expo),
+    border-color var(--dur-fast) var(--ease-out-expo),
+    box-shadow var(--dur-med) var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .division-gallery-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-brand-300);
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.division-gallery-card__media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0b1911;
+}
+
+.division-gallery-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.division-gallery-card figcaption {
+  padding: 18px 22px 20px;
+}
+
+.division-gallery-card h3 {
+  margin: 0 0 6px;
+  color: var(--slate);
+  font-size: 16.5px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+.division-gallery-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+  .division-gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .division-gallery-card figcaption {
+    padding: 14px 16px 16px;
   }
 }
