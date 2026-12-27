@@ -12,6 +12,7 @@ import type { LucideIcon } from "lucide-react";
 import { ScrollReveal } from "../common/ScrollReveal";
 import { ServiceProfileHero } from "./ServiceProfileHero";
 import { ServiceSectionNav } from "./ServiceSectionNav";
+import { StickyCardStack } from "./StickyCardStack";
 import type { Service } from "../../data/services";
 
 type LandKeepingServiceDetailsProps = {
@@ -120,6 +121,8 @@ const SHOWCASE_ITEMS = [
     alt: "Illustrative maintenance worker washing a stepping-stone pathway surrounded by garden plants",
   },
 ];
+
+const LAND_GALLERY_ITEMS = [SHOWCASE_FEATURE, ...SHOWCASE_ITEMS];
 
 const WHY_CHOOSE = [
   "Professional and dedicated workforce",
@@ -281,45 +284,10 @@ export function LandKeepingServiceDetails({
             </p>
           </ScrollReveal>
 
-          <ScrollReveal>
-            <figure className="division-gallery-card division-gallery-card--feature">
-              <div className="division-gallery-card__media division-gallery-card__media--wide">
-                <img
-                  alt={SHOWCASE_FEATURE.alt}
-                  decoding="async"
-                  height={SHOWCASE_FEATURE.height}
-                  loading="lazy"
-                  src={SHOWCASE_FEATURE.src}
-                  width={SHOWCASE_FEATURE.width}
-                />
-              </div>
-              <figcaption>
-                <h3>{SHOWCASE_FEATURE.title}</h3>
-                <p>{SHOWCASE_FEATURE.caption}</p>
-              </figcaption>
-            </figure>
-          </ScrollReveal>
-
-          <ScrollReveal className="division-gallery-grid division-gallery-grid--spaced" stagger>
-            {SHOWCASE_ITEMS.map((item) => (
-              <figure className="division-gallery-card gh-reveal-item" key={item.src}>
-                <div className="division-gallery-card__media division-gallery-card__media--square">
-                  <img
-                    alt={item.alt}
-                    decoding="async"
-                    height={item.height}
-                    loading="lazy"
-                    src={item.src}
-                    width={item.width}
-                  />
-                </div>
-                <figcaption>
-                  <h3>{item.title}</h3>
-                  <p>{item.caption}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </ScrollReveal>
+          <StickyCardStack
+            ariaLabel="Illustrative landscaping and groundskeeping gallery"
+            items={LAND_GALLERY_ITEMS}
+          />
         </div>
       </section>
 
