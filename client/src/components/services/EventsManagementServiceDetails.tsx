@@ -12,6 +12,7 @@ import type { LucideIcon } from "lucide-react";
 import { ScrollReveal } from "../common/ScrollReveal";
 import { ServiceProfileHero } from "./ServiceProfileHero";
 import { ServiceSectionNav } from "./ServiceSectionNav";
+import { StickyCardStack } from "./StickyCardStack";
 import type { Service } from "../../data/services";
 
 type EventsManagementServiceDetailsProps = {
@@ -272,26 +273,10 @@ export function EventsManagementServiceDetails({
             </p>
           </ScrollReveal>
 
-          <ScrollReveal className="division-gallery-grid" stagger>
-            {eventShowcase.map((item) => (
-              <figure className="division-gallery-card gh-reveal-item" key={item.src}>
-                <div className="division-gallery-card__media">
-                  <img
-                    alt={item.alt}
-                    decoding="async"
-                    height={item.height}
-                    loading="lazy"
-                    src={item.src}
-                    width={item.width}
-                  />
-                </div>
-                <figcaption>
-                  <h3>{item.title}</h3>
-                  <p>{item.caption}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </ScrollReveal>
+          <StickyCardStack
+            ariaLabel="Illustrative event format gallery"
+            items={eventShowcase}
+          />
         </div>
       </section>
 

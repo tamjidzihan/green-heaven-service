@@ -7930,3 +7930,238 @@ svg {
   font-weight: 450;
   letter-spacing: 0.04em;
 }
+
+
+/* ==========================================================================
+   Sticky 3D Stacked Card Deck (Service Detail Photo Galleries)
+   ========================================================================== */
+
+/* Clip horizontal 3D perspective overflow without breaking position: sticky */
+[id="gallery"],
+.sticky-stack,
+.sticky-stack__sticky {
+  overflow-x: clip;
+}
+
+.sticky-stack {
+  position: relative;
+  outline: none;
+}
+
+.sticky-stack:focus-visible .sticky-stack__layout {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.sticky-stack--scroll {
+  /* Scroll runway gives each card ~52vh of comfortable reading space */
+  min-height: calc(var(--stack-count, 4) * 52svh + 36svh);
+}
+
+.sticky-stack--scroll .sticky-stack__sticky {
+  position: sticky;
+  top: 132px;
+}
+
+.sticky-stack__layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+  padding-top: 44px;
+}
+
+.sticky-stack__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.sticky-stack__counter {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.sticky-stack__counter strong {
+  color: var(--color-brand-700);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sticky-stack__caption {
+  min-height: 92px;
+}
+
+.sticky-stack__caption h3 {
+  margin: 0 0 8px;
+  color: var(--slate);
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  font-weight: 520;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.sticky-stack__caption p {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.sticky-stack__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sticky-stack__arrow {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--slate);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: background-color var(--dur-fast) var(--ease-out-expo),
+    border-color var(--dur-fast) var(--ease-out-expo),
+    color var(--dur-fast) var(--ease-out-expo),
+    transform var(--dur-fast) var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sticky-stack__arrow:not(:disabled):hover {
+    border-color: var(--color-brand-500);
+    background: var(--brand-pale);
+    color: var(--color-brand-800);
+    transform: translateY(-2px);
+  }
+}
+
+.sticky-stack__arrow:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.sticky-stack__dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sticky-stack__dot {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sticky-stack__dot::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  transform: scaleX(0.75);
+  transition: background-color 220ms var(--ease-out-expo),
+    transform 220ms var(--ease-out-expo);
+}
+
+.sticky-stack__dot:hover::before {
+  background: var(--color-brand-300);
+}
+
+.sticky-stack__dot.is-active::before {
+  transform: scaleX(1.3);
+  background: var(--color-brand-600);
+}
+
+.sticky-stack__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Stacked card stage — flat stacking context so z-index strictly controls paint order */
+.sticky-stack__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-top: 28px;
+}
+
+.sticky-stack__card {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(18, 53, 34, 0.16);
+  border-radius: 10px;
+  background: #0b1911;
+  box-shadow: 0 22px 52px -12px rgba(4, 10, 7, 0.28),
+    0 6px 16px -4px rgba(4, 10, 7, 0.12);
+  transform-origin: center top;
+  backface-visibility: hidden;
+  transition: transform 420ms var(--ease-out-expo),
+    opacity 300ms var(--ease-out-expo);
+}
+
+.sticky-stack__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 820px) {
+  .sticky-stack__layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 0;
+  }
+
+  .sticky-stack__stage {
+    order: -1;
+    margin-top: 38px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .sticky-stack__caption {
+    min-height: 0;
+  }
+
+  .sticky-stack__dots {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .sticky-stack__dot {
+    width: 38px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-stack__caption,
+  .sticky-stack__card {
+    animation: none;
+    transition-property: opacity;
+    transition-duration: 120ms;
+  }
+}
