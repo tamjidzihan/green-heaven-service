@@ -53,6 +53,11 @@ const EventsManagementServiceDetails = lazy(() =>
     default: m.EventsManagementServiceDetails,
   })),
 );
+const LandKeepingServiceDetails = lazy(() =>
+  import("../components/services/LandKeepingServiceDetails").then((m) => ({
+    default: m.LandKeepingServiceDetails,
+  })),
+);
 
 // O(1) lookup map including legacy route aliases (js-index-maps)
 const SERVICE_BY_SLUG = new Map<string, Service>();
@@ -104,6 +109,8 @@ export function ServiceDetailPage() {
       <DairyFarmServiceDetails service={service} />
     ) : service.slug === "green-heaven-events-management-service" ? (
       <EventsManagementServiceDetails service={service} />
+    ) : service.slug === "green-heaven-land-keeping" ? (
+      <LandKeepingServiceDetails service={service} />
     ) : null;
 
   return (
