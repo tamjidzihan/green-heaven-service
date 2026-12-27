@@ -463,13 +463,25 @@ export const services: Service[] = [
     slug: "green-heaven-land-keeping",
     aliases: ["gardening-landscaping"],
     title: "Green Heaven Land Keeping",
-    shortDescription: scopeToConfirm,
-    intro: scopeToConfirmIntro,
-    heroImage: "/assets/landscaping-hero.jpg",
+    shortDescription:
+      "Landscaping, gardening, lawn maintenance, tree care, outdoor cleaning, and irrigation across Bangladesh.",
+    intro:
+      "Green Heaven Land Keeping provides professional landscaping, gardening, lawn maintenance, and outdoor property management services nationwide for government organizations, corporate offices, commercial buildings, residential properties, and industrial sites.",
+    heroImage: "/assets/land-keeping-hero-irrigation.webp",
     icon: Flower2,
     category: "additional",
-    offerings: [],
-    approach: [],
+    offerings: [
+      "Lawn cutting, trimming, cleaning & grass plantation",
+      "Garden design, flower beds, ornamental & tree plantation",
+      "Tree pruning, hedge cutting, plant care & fertilizer application",
+      "Garden cleaning, leaf removal, footpath & open space maintenance",
+      "Garden watering, irrigation, drainage & water management",
+    ],
+    approach: [
+      "Dedicated workforce, experienced supervision, and environment-friendly maintenance practices.",
+      "Available nationwide across Bangladesh, including long-term maintenance contracts.",
+    ],
+    detailsConfirmed: true,
   },
   {
     slug: "green-heaven-outsourcing",

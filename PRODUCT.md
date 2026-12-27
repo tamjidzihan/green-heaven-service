@@ -40,7 +40,7 @@ Success means visitors can find accurate details for every division, verify comp
   5. Green Heaven Events Management Service (`/services/green-heaven-events-management-service`) — confirmed Event Management & Corporate Services profile (nationwide)
   6. R.S Trading Corporation (`/services/rs-trading-corporation`) — scope to confirm
   7. Green Heaven Dairy Farm-1 (`/services/green-heaven-dairy-farm-1`) — clean Cow Shed Design Guide (commercial scope confirmed on enquiry)
-  8. Green Heaven Land Keeping (`/services/green-heaven-land-keeping`) — scope to confirm
+  8. Green Heaven Land Keeping (`/services/green-heaven-land-keeping`) — confirmed landscaping, gardening & grounds profile (nationwide)
   9. Green Heaven Outsourcing (`/services/green-heaven-outsourcing`) — limited confirmed manpower-provision statement
   10. Green Heaven Export & Import (`/services/green-heaven-export-import`) — scope to confirm
   11. Garments & Textile Chemicals Exporter (`/services/garments-textile-chemicals-exporter`) — confirmed export profile (`Green Heaven Ltd.`, 6 product categories; ERC/TIN/BIN pending)
@@ -48,7 +48,7 @@ Success means visitors can find accurate details for every division, verify comp
 - **Content integrity constraint:** Do not fabricate client names, logos, testimonials, reviews, staff/project counts, awards, certifications, response times, pricing, or unconfirmed service scope.
 - **Open / undecided decisions:**
   - Bangla localization (undecided / potential future phase; initial release is English only).
-  - Detailed current scope for the three remaining unconfirmed divisions (R.S Trading Corporation, Land Keeping, Export & Import) plus additional profile mentions (`Green Heaven Trading`, `Green Heaven All Kinds of Supplier`).
+  - Detailed current scope for the two remaining unconfirmed divisions (R.S Trading Corporation, Export & Import) plus additional profile mentions (`Green Heaven Trading`, `Green Heaven All Kinds of Supplier`).
   - Backend integration for enquiries and client portal authentication.
   - Approval of any real client testimonials, case studies, client logos, or project photographs.
 
