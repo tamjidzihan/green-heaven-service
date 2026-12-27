@@ -1,0 +1,102 @@
+# Green Heaven Service — cPanel (Apache / LiteSpeed) Deployment Config
+# Built from client/public/.htaccess into client/dist/.htaccess by Vite.
+
+# Disable directory browsing and negotiation side effects
+Options -Indexes -MultiViews
+
+# Use UTF-8 for text responses
+AddDefaultCharset UTF-8
+
+# ------------------------------------------------------------------------------
+# MIME Types
+# ------------------------------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType application/javascript .js .mjs
+  AddType text/css .css
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType application/json .json
+  AddType application/manifest+json .webmanifest
+  AddType application/xml .xml
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# Rewrite Rules: AutoSSL, HTTPS, Canonical Host, SPA Fallback
+# ------------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Allow cPanel AutoSSL / Let's Encrypt verification untouched
+  RewriteRule ^\.well-known/ - [L]
+
+  # Block hidden dotfiles (except .well-known handled above)
+  RewriteRule (^|/)\.(?!well-known) - [F,L]
+
+  # Force HTTPS (respects reverse proxies such as Cloudflare via X-Forwarded-Proto)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Redirect www to canonical non-www domain
+  RewriteCond %{HTTP_HOST} ^www\.greenheavenserviceltd\.com$ [NC]
+  RewriteRule ^ https://greenheavenserviceltd.com%{REQUEST_URI} [R=301,L]
+
+  # Serve existing files and directories directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Return real 404 for missing static assets instead of index.html
+  RewriteRule ^assets/ - [R=404,L]
+
+  # React Router SPA fallback
+  RewriteRule ^ /index.html [L]
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# Compression (skip already-compressed images and woff2 fonts)
+# ------------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+  AddOutputFilterByType DEFLATE application/javascript text/javascript
+  AddOutputFilterByType DEFLATE application/json application/xml application/manifest+json
+  AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# Caching
+# ------------------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Always revalidate index.html so new Vite deployments load immediately
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # Vite content-hashed bundles & fonts (safe to cache for 1 year)
+  <FilesMatch "\.(?:js|mjs|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Unhashed public images in /assets/ (30 days without immutable)
+  <FilesMatch "\.(?:jpg|jpeg|png|webp|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+
+  # Crawler metadata (1 day)
+  <FilesMatch "^(?:robots\.txt|sitemap\.xml)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+
+  # Security headers
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # HSTS (sent only over HTTPS; add "; includeSubDomains" once all subdomains use HTTPS)
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+</IfModule>
