@@ -139,7 +139,9 @@ export function ContactPage() {
             </p>
             <div className="form-row">
               <label htmlFor="contact-name">
-                Name <span aria-hidden="true">*</span>
+                <span className="contact-form__label-text">
+                  Name <span className="contact-form__required" aria-hidden="true">*</span>
+                </span>
                 <input
                   autoComplete="name"
                   id="contact-name"
@@ -149,7 +151,9 @@ export function ContactPage() {
                 />
               </label>
               <label htmlFor="contact-org">
-                Organization <small>(optional)</small>
+                <span className="contact-form__label-text">
+                  Organization <small>(optional)</small>
+                </span>
                 <input
                   autoComplete="organization"
                   id="contact-org"
@@ -160,7 +164,7 @@ export function ContactPage() {
             </div>
             <div className="form-row">
               <label htmlFor="contact-email">
-                Email
+                <span className="contact-form__label-text">Email</span>
                 <input
                   autoComplete="email"
                   aria-describedby={formError ? "contact-info-error" : undefined}
@@ -173,7 +177,7 @@ export function ContactPage() {
                 />
               </label>
               <label htmlFor="contact-phone">
-                Phone
+                <span className="contact-form__label-text">Phone</span>
                 <input
                   autoComplete="tel"
                   aria-describedby={formError ? "contact-info-error" : undefined}
@@ -185,7 +189,10 @@ export function ContactPage() {
               </label>
             </div>
             <label htmlFor="contact-service">
-              Service of interest <span aria-hidden="true">*</span>
+              <span className="contact-form__label-text">
+                Service of interest{" "}
+                <span className="contact-form__required" aria-hidden="true">*</span>
+              </span>
               <select defaultValue="" id="contact-service" name="serviceCategory" required>
                 <option value="" disabled>Select a service</option>
                 {services.map((service) => (
@@ -196,7 +203,10 @@ export function ContactPage() {
               </select>
             </label>
             <label htmlFor="contact-location">
-              Service location <span aria-hidden="true">*</span>
+              <span className="contact-form__label-text">
+                Service location{" "}
+                <span className="contact-form__required" aria-hidden="true">*</span>
+              </span>
               <input
                 autoComplete="address-level2"
                 id="contact-location"
@@ -207,7 +217,9 @@ export function ContactPage() {
               />
             </label>
             <label htmlFor="contact-message">
-              Message <span aria-hidden="true">*</span>
+              <span className="contact-form__label-text">
+                Message <span className="contact-form__required" aria-hidden="true">*</span>
+              </span>
               <textarea
                 id="contact-message"
                 name="message"
@@ -217,7 +229,9 @@ export function ContactPage() {
               />
             </label>
             <label htmlFor="contact-attachments">
-              Attachments <small>(optional, up to 5 files; 5 MB each)</small>
+              <span className="contact-form__label-text">
+                Attachments <small>(optional, up to 5 files; 5 MB each)</small>
+              </span>
               <input
                 accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"
                 id="contact-attachments"

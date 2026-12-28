@@ -3523,7 +3523,11 @@ svg {
   font-weight: 600;
 }
 
-.contact-form label>span {
+.contact-form__label-text {
+  display: block;
+}
+
+.contact-form label .contact-form__required {
   color: #9d483a;
 }
 
