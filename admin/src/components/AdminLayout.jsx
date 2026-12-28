@@ -1,11 +1,37 @@
 import { useEffect, useRef, useState } from "react";
-import { LayoutDashboard, LogOut, Menu, ReceiptText, X } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { api } from "../api";
+import {
+  ExternalLink,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Menu,
+  ReceiptText,
+  X,
+} from "lucide-react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { api, resolveApiUrl } from "../api";
+import { company } from "../data/company";
 import { useToast } from "../hooks/useToast";
+
+function getTopbarMeta(pathname) {
+  if (pathname === "/") {
+    return { parent: null, current: "Overview" };
+  }
+  if (pathname === "/quotations") {
+    return { parent: null, current: "Quotations" };
+  }
+  if (pathname.startsWith("/quotations/")) {
+    return {
+      parent: { label: "Quotations", to: "/quotations" },
+      current: "Request details",
+    };
+  }
+  return { parent: null, current: "Page not found" };
+}
 
 export default function AdminLayout({ admin, onLogout }) {
   const toast = useToast();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 900px)").matches : false,
@@ -70,7 +96,7 @@ export default function AdminLayout({ admin, onLogout }) {
     let active = true;
     const checkHealth = async () => {
       try {
-        const res = await fetch("/api/health", { credentials: "include" });
+        const res = await fetch(resolveApiUrl("/api/health"), { credentials: "include" });
         if (active) setApiHealth(res.ok ? "online" : "offline");
       } catch {
         if (active) setApiHealth("offline");
@@ -98,6 +124,7 @@ export default function AdminLayout({ admin, onLogout }) {
       : apiHealth === "offline"
         ? "API unreachable"
         : "Checking API…";
+  const topbarMeta = getTopbarMeta(location.pathname);
 
   return (
     <div className="admin-shell">
@@ -121,17 +148,32 @@ export default function AdminLayout({ admin, onLogout }) {
             ref={closeButtonRef}
             type="button"
           >
-            <X aria-hidden="true" size={20} />
+            <X aria-hidden="true" size={18} />
           </button>
         </div>
-        <nav aria-label="Admin navigation" className="admin-nav">
-          <NavLink end onClick={() => setMobileOpen(false)} to="/">
-            <LayoutDashboard aria-hidden="true" size={18} /> Overview
-          </NavLink>
-          <NavLink onClick={() => setMobileOpen(false)} to="/quotations">
-            <ReceiptText aria-hidden="true" size={18} /> Quotations
-          </NavLink>
-        </nav>
+
+        <div className="admin-sidebar-body">
+          <nav aria-label="Admin workspace" className="admin-nav">
+            <p className="admin-nav-label">Operations</p>
+            <NavLink end onClick={() => setMobileOpen(false)} to="/">
+              <LayoutDashboard aria-hidden="true" size={17} /> Overview
+            </NavLink>
+            <NavLink onClick={() => setMobileOpen(false)} to="/quotations">
+              <ReceiptText aria-hidden="true" size={17} /> Quotations
+            </NavLink>
+          </nav>
+
+          <nav aria-label="Quick links" className="admin-nav admin-nav--secondary">
+            <p className="admin-nav-label">Links</p>
+            <a href={company.websiteUrl} rel="noopener noreferrer" target="_blank">
+              <ExternalLink aria-hidden="true" size={16} /> Public website
+            </a>
+            <a href={`mailto:${company.email}`}>
+              <Mail aria-hidden="true" size={16} /> Support email
+            </a>
+          </nav>
+        </div>
+
         <div className="sidebar-account">
           <div className="sidebar-identity">
             <span aria-hidden="true" className="avatar">
@@ -148,6 +190,7 @@ export default function AdminLayout({ admin, onLogout }) {
           </button>
         </div>
       </aside>
+
       {mobileOpen && (
         <button
           aria-label="Dismiss navigation menu"
@@ -156,6 +199,7 @@ export default function AdminLayout({ admin, onLogout }) {
           type="button"
         />
       )}
+
       <div className="admin-main">
         <header className="admin-topbar">
           <button
@@ -167,12 +211,25 @@ export default function AdminLayout({ admin, onLogout }) {
             ref={menuButtonRef}
             type="button"
           >
-            <Menu aria-hidden="true" size={21} />
+            <Menu aria-hidden="true" size={20} />
           </button>
-          <div>
-            <span>Green Heaven Service</span>
-            <strong>Quotation Management</strong>
-          </div>
+
+          <nav aria-label="Breadcrumb" className="topbar-breadcrumb">
+            {topbarMeta.parent ? (
+              <>
+                <Link to={topbarMeta.parent.to}>{topbarMeta.parent.label}</Link>
+                <span aria-hidden="true" className="topbar-sep">/</span>
+                <span aria-current="page" className="topbar-current">
+                  {topbarMeta.current}
+                </span>
+              </>
+            ) : (
+              <span aria-current="page" className="topbar-current">
+                {topbarMeta.current}
+              </span>
+            )}
+          </nav>
+
           <span
             aria-label={statusLabel}
             className={`topbar-status topbar-status--${apiHealth}`}
@@ -181,9 +238,23 @@ export default function AdminLayout({ admin, onLogout }) {
             <i aria-hidden="true" /> {statusLabel}
           </span>
         </header>
+
         <main className="admin-content">
           <Outlet />
         </main>
+
+        <footer className="admin-footer">
+          <p className="admin-footer__legal">
+            © {new Date().getFullYear()} {company.name} · License {company.tradeLicense}
+          </p>
+          <div className="admin-footer__links">
+            <a href={company.websiteUrl} rel="noopener noreferrer" target="_blank">
+              Website
+            </a>
+            <a href={`tel:${company.hotline}`}>Hotline {company.hotline}</a>
+            <a href={`mailto:${company.email}`}>Support</a>
+          </div>
+        </footer>
       </div>
     </div>
   );

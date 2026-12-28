@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, Clock3, ReceiptText, Send, XCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, Clock3, ReceiptText, Send, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import {
@@ -41,6 +41,7 @@ export default function DashboardPage() {
     { label: "Rejected", value: data.counts.rejected, icon: XCircle, tone: "red" },
   ];
 
+  const totalCount = Number(data.counts.total) || 0;
   const maxCategory = Math.max(...data.categoryStatistics.map((item) => Number(item.count)), 1);
   const maxMonth = Math.max(...data.monthlyTrend.map((item) => Number(item.count)), 1);
 
@@ -134,17 +135,30 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="category-bars">
-              {data.categoryStatistics.slice(0, 6).map((item) => (
-                <div className="category-row" key={item.serviceCategory}>
-                  <div>
-                    <span>{item.serviceCategory}</span>
-                    <strong>{item.count}</strong>
-                  </div>
-                  <span aria-hidden="true" className="bar-track">
-                    <i style={{ width: `${(Number(item.count) / maxCategory) * 100}%` }} />
-                  </span>
-                </div>
-              ))}
+              {data.categoryStatistics.slice(0, 6).map((item) => {
+                const count = Number(item.count);
+                const share = totalCount > 0 ? Math.round((count / totalCount) * 100) : 0;
+                return (
+                  <Link
+                    aria-label={`${item.serviceCategory}: ${count} requests (${share}%). Filter quotations.`}
+                    className="category-row"
+                    key={item.serviceCategory}
+                    to={`/quotations?serviceCategory=${encodeURIComponent(item.serviceCategory)}`}
+                  >
+                    <div className="category-row__meta">
+                      <span className="category-row__name">{item.serviceCategory}</span>
+                      <span className="category-row__stats">
+                        <strong>{count}</strong>
+                        <small>{share}%</small>
+                        <ArrowUpRight aria-hidden="true" className="category-row__arrow" size={14} />
+                      </span>
+                    </div>
+                    <span aria-hidden="true" className="bar-track">
+                      <i style={{ width: `${(count / maxCategory) * 100}%` }} />
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>

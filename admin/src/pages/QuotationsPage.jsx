@@ -3,7 +3,11 @@ import { ArrowLeft, ArrowRight, RotateCcw, Search, Trash2 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import ConfirmDialog from "../components/ConfirmDialog";
-import { QUOTATION_STATUSES, formatStatus } from "../constants/quotations";
+import {
+  QUOTATION_STATUSES,
+  SERVICE_CATEGORIES,
+  formatStatus,
+} from "../constants/quotations";
 import { useToast } from "../hooks/useToast";
 
 export default function QuotationsPage() {
@@ -11,6 +15,7 @@ export default function QuotationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const appliedSearch = searchParams.get("search") || "";
   const status = searchParams.get("status") || "";
+  const serviceCategory = searchParams.get("serviceCategory") || "";
   const sort = searchParams.get("sort") === "oldest" ? "oldest" : "newest";
   const page = Math.max(1, Number(searchParams.get("page") || "1") || 1);
 
@@ -38,6 +43,7 @@ export default function QuotationsPage() {
     });
     if (appliedSearch) params.set("search", appliedSearch);
     if (status) params.set("status", status);
+    if (serviceCategory) params.set("serviceCategory", serviceCategory);
 
     api(`/api/v1/admin/quotations?${params}`, { signal: controller.signal })
       .then((body) => {
@@ -56,7 +62,7 @@ export default function QuotationsPage() {
       });
 
     return () => controller.abort();
-  }, [appliedSearch, status, sort, page, reloadTick]);
+  }, [appliedSearch, status, serviceCategory, sort, page, reloadTick]);
 
   const updateParams = (updates) => {
     const next = new URLSearchParams(searchParams);
@@ -94,7 +100,7 @@ export default function QuotationsPage() {
     }
   }
 
-  const hasFilters = Boolean(appliedSearch || status || sort !== "newest");
+  const hasFilters = Boolean(appliedSearch || status || serviceCategory || sort !== "newest");
 
   function submitSearch(event) {
     event.preventDefault();
@@ -125,6 +131,22 @@ export default function QuotationsPage() {
               placeholder="Search customer, email, phone or reference…"
               value={searchInput}
             />
+          </label>
+          <label>
+            <span className="sr-only">Filter service</span>
+            <select
+              onChange={(event) =>
+                updateParams({ serviceCategory: event.target.value, page: "1" })
+              }
+              value={serviceCategory}
+            >
+              <option value="">All services</option>
+              {SERVICE_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
           </label>
           <label>
             <span className="sr-only">Filter status</span>

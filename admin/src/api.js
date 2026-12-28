@@ -1,4 +1,14 @@
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+
 let refreshPromise = null;
+
+export function resolveApiUrl(path) {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
 
 async function parseJson(response) {
   return response.json().catch(() => ({
@@ -25,7 +35,7 @@ function isAuthEndpoint(path) {
 
 async function refreshSession() {
   if (!refreshPromise) {
-    refreshPromise = fetch("/api/v1/auth/refresh", {
+    refreshPromise = fetch(resolveApiUrl("/api/v1/auth/refresh"), {
       method: "POST",
       credentials: "include",
     })
@@ -41,7 +51,7 @@ async function refreshSession() {
 export async function fetchWithAuth(path, options = {}, { _retried = false } = {}) {
   let response;
   try {
-    response = await fetch(path, {
+    response = await fetch(resolveApiUrl(path), {
       credentials: "include",
       ...options,
     });

@@ -1,3 +1,19 @@
+export const SERVICE_CATEGORIES = [
+  "Rafi Real Estate",
+  "Green Heaven Security Service",
+  "Green Heaven Pest Control Service",
+  "Green Heaven Cleaning Service",
+  "Green Heaven Events Management Service",
+  "R.S Trading Corporation",
+  "Green Heaven Dairy Farm-1",
+  "Green Heaven Land Keeping",
+  "Green Heaven Outsourcing",
+  "Green Heaven Export & Import",
+  "Garments & Textile Chemicals Exporter",
+  "First Class Contractor",
+  "General enquiry",
+];
+
 export const QUOTATION_STATUSES = [
   "pending",
   "under_review",
