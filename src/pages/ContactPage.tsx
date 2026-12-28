@@ -5,16 +5,22 @@ import { ScrollReveal } from "../components/common/ScrollReveal";
 import { Seo } from "../components/common/Seo";
 import { company } from "../data/company";
 import { services } from "../data/services";
+import { submitQuotation, type QuotationSubmission } from "../services/quotationService";
 
 export function ContactPage() {
   const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submission, setSubmission] = useState<QuotationSubmission | null>(null);
   const contactRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const email = String(formData.get("email") ?? "").trim();
     const phone = String(formData.get("phone") ?? "").trim();
+    const files = formData.getAll("attachments").filter((value): value is File => value instanceof File && value.size > 0);
 
     if (!email && !phone) {
       setFormError("Please provide either an email address or a phone number.");
@@ -23,31 +29,42 @@ export function ContactPage() {
     }
 
     setFormError("");
-    const service = String(formData.get("service") ?? "General enquiry");
-    const subject = encodeURIComponent(`Service enquiry: ${service}`);
-    const body = encodeURIComponent(
-      [
-        `Name: ${String(formData.get("name") ?? "")}`,
-        `Organization: ${String(formData.get("organization") ?? "")}`,
-        `Phone: ${phone || "Not provided"}`,
-        `Email: ${email || "Not provided"}`,
-        `Service: ${service}`,
-        "",
-        "Requirements:",
-        String(formData.get("message") ?? ""),
-      ].join("\n"),
-    );
-    window.location.href = `mailto:${company.email}?subject=${subject}&body=${body}`;
+    setSubmission(null);
+
+    if (files.length > 5) {
+      setFormError("You can attach up to five files.");
+      return;
+    }
+
+    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
+      setFormError("Each attachment must be 5 MB or smaller.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const result = await submitQuotation(formData);
+      setSubmission(result);
+      formRef.current?.reset();
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Your request could not be submitted. Please try again or contact us by phone.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <>
       <Seo
         title="Contact Green Heaven Service"
-        description="Contact Green Heaven Service by phone or email, or prepare an enquiry using the mailto form."
+        description="Request a quotation from Green Heaven Service, or contact the team directly by phone or email."
       />
       <PageIntro
-        description="Tell us about your requirement. You can call or email directly, or prepare an enquiry in your email application."
+        description="Tell us about your requirement. Submit a quotation request or contact the team directly by phone or email."
         eyebrow="Contact"
         title="Let’s talk about what you need."
       />
@@ -101,16 +118,24 @@ export function ContactPage() {
             </div>
           </div>
 
-          <form className="contact-form gh-reveal-item" onSubmit={handleSubmit}>
+          <form
+            aria-busy={isSubmitting}
+            className="contact-form gh-reveal-item"
+            onChange={() => {
+              if (formError) setFormError("");
+            }}
+            onSubmit={handleSubmit}
+            ref={formRef}
+          >
             <div className="contact-form__heading">
               <div>
                 <p className="eyebrow">Enquiry</p>
-                <h2>Prepare an email</h2>
+                <h2>Request a quotation</h2>
               </div>
               <ArrowUpRight aria-hidden="true" size={20} />
             </div>
             <p className="contact-form__note">
-              This form opens a draft in your email application. It does not send information until you choose to send that email. Provide either an email address or a phone number.
+              Send your requirements directly to Green Heaven Service. Provide at least one way for us to contact you.
             </p>
             <div className="form-row">
               <label htmlFor="contact-name">
@@ -118,7 +143,7 @@ export function ContactPage() {
                 <input
                   autoComplete="name"
                   id="contact-name"
-                  name="name"
+                  name="customerName"
                   placeholder="Your full name…"
                   required
                 />
@@ -128,7 +153,7 @@ export function ContactPage() {
                 <input
                   autoComplete="organization"
                   id="contact-org"
-                  name="organization"
+                  name="companyName"
                   placeholder="Company or building…"
                 />
               </label>
@@ -141,7 +166,6 @@ export function ContactPage() {
                   aria-describedby={formError ? "contact-info-error" : undefined}
                   id="contact-email"
                   name="email"
-                  onChange={() => setFormError("")}
                   placeholder="name@company.com…"
                   ref={contactRef}
                   spellCheck={false}
@@ -155,27 +179,32 @@ export function ContactPage() {
                   aria-describedby={formError ? "contact-info-error" : undefined}
                   id="contact-phone"
                   name="phone"
-                  onChange={() => setFormError("")}
                   placeholder="+880 17XX XXXXXX…"
                   type="tel"
                 />
               </label>
             </div>
-            {formError && (
-              <p className="form-error" id="contact-info-error" role="alert">
-                {formError}
-              </p>
-            )}
             <label htmlFor="contact-service">
-              Service of interest
-              <select defaultValue="" id="contact-service" name="service">
-                <option value="">Select a service (optional)</option>
+              Service of interest <span aria-hidden="true">*</span>
+              <select defaultValue="" id="contact-service" name="serviceCategory" required>
+                <option value="" disabled>Select a service</option>
                 {services.map((service) => (
                   <option key={service.slug} value={service.title}>
                     {service.title}
                   </option>
                 ))}
               </select>
+            </label>
+            <label htmlFor="contact-location">
+              Service location <span aria-hidden="true">*</span>
+              <input
+                autoComplete="address-level2"
+                id="contact-location"
+                maxLength={255}
+                name="serviceLocation"
+                placeholder="City, area, or site address…"
+                required
+              />
             </label>
             <label htmlFor="contact-message">
               Message <span aria-hidden="true">*</span>
@@ -187,11 +216,33 @@ export function ContactPage() {
                 rows={4}
               />
             </label>
-            <button className="button button--frost" type="submit">
-              Open email draft <ArrowUpRight aria-hidden="true" size={17} />
+            <label htmlFor="contact-attachments">
+              Attachments <small>(optional, up to 5 files; 5 MB each)</small>
+              <input
+                accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"
+                id="contact-attachments"
+                multiple
+                name="attachments"
+                type="file"
+              />
+            </label>
+            {formError && (
+              <p className="form-error" id="contact-info-error" role="alert">
+                {formError}
+              </p>
+            )}
+            {submission && (
+              <div className="form-success" role="status">
+                <strong>Quotation request received.</strong>
+                <span>Your reference number is {submission.referenceNumber}. Keep it for your records.</span>
+              </div>
+            )}
+            <button className="button button--frost" disabled={isSubmitting} type="submit">
+              {isSubmitting ? "Submitting request…" : "Submit quotation request"}{" "}
+              {!isSubmitting && <ArrowUpRight aria-hidden="true" size={17} />}
             </button>
             <p className="form-required-note">
-              * Required field. Please provide either an email or a phone number.
+              * Required field. Provide either an email address or a phone number. Attachments are limited to five files, 5 MB each.
             </p>
           </form>
         </ScrollReveal>
