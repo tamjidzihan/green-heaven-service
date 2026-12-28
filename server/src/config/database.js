@@ -9,7 +9,7 @@ const sequelize = new Sequelize(
     host: env.db.host,
     port: env.db.port,
     dialect: "mysql",
-    logging: env.nodeEnv === "development" ? console.log : false,
+    logging: false,
     timezone: "+06:00",
     dialectOptions: {
       dateStrings: true,
