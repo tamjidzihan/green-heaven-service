@@ -117,3 +117,8 @@ npm run dev
 The dashboard development server runs at `http://localhost:5174` and proxies
 `/api` requests to `http://localhost:5000`. Add `http://localhost:5174` to
 `CORS_ORIGIN` in the server `.env` before using authentication.
+
+The public Vite app runs at `http://localhost:5173` and also proxies `/api`
+to the backend. In production, set the public frontend build variable
+`VITE_API_URL` to the backend origin when it is hosted separately, and set
+the server `CORS_ORIGIN` to the exact public website origin.

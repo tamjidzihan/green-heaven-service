@@ -222,3 +222,15 @@ than guessed.
     -   Updated counts: 12 divisions (`3` core + `9` additional), `10` detailed profiles, `2` remaining scope-to-confirm (`R.S Trading Corporation`, `Green Heaven Export & Import`).
 -   [x] Built native `StickyCardStack` 3D stacked card deck (zero new dependencies, inspired by the Framer Sticky Card module) and integrated it into `EventsManagementServiceDetails` (4 photos) and `LandKeepingServiceDetails` (5 photos): sticky desktop scroll runway, `rotateX(-86deg)` GPU peel/flip transition, Prev/Next buttons, dot selectors, `Arrow` keyboard support, compact mobile deck, and static grid fallback under `prefers-reduced-motion: reduce`.
 -   [ ] Follow-up: Live browser visual & contrast QA (blocked: Chrome remote debugging at `chrome://inspect/#remote-debugging` is not enabled yet), and optional split of `globals.css` into focused stylesheets.
+
+## Quotation Backend Integration — 2026-12-28
+
+-   [x] Connected the public Contact page form to `POST /api/v1/quotations` without changing the existing frontend dependencies.
+-   [x] Added required service category and service location fields matching the backend request contract.
+-   [x] Added optional attachments (up to five, 5 MB each) and client-side submission constraints.
+-   [x] Added submitting, backend error, and saved-reference success states; retained the requirement for an email address or phone number.
+-   [x] Updated the privacy notice and setup documentation for server-stored quotation data.
+-   [x] Added local Vite `/api` proxy and documented the production `VITE_API_URL` and server `CORS_ORIGIN` settings.
+-   [x] Verified contact page rendering, no-contact validation, and no horizontal overflow at mobile/tablet/desktop widths.
+-   [x] Verified client lint/build and server tests.
+-   [ ] Configure the deployed API origin, production database, CORS allowlist, uploads persistence, and SMTP settings before accepting live production quotations.

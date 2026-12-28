@@ -36,7 +36,7 @@ The frontend app uses Node.js and npm inside `client/`. The Vite development ser
 - `/services/green-heaven-export-import`
 - `/services/first-class-contractor`
 - `/quality-safety` — Quality and safety practices
-- `/contact` — Contact details and email-draft enquiry
+- `/contact` — Contact details and quotation request submission
 - `/privacy-policy` — Website privacy information
 - `/login`, `/register` — Planned client portal routes (pending backend API via `VITE_AUTH_API_URL`)
 
@@ -56,6 +56,8 @@ Hero backgrounds use locally stored Unsplash photographs with a subtle scroll-li
 
 The office image is used as a neutral fallback where a suitable service-specific image is unavailable. Replace stock assets with approved company imagery if supplied.
 
-The enquiry form does not submit data to a server. It prepares a `mailto:` draft addressed to the confirmed company email; the visitor must send the message from their email application. No backend or form provider is configured.
+The quotation form submits to the separate Express API in `server/`. In local development, start the backend on port `5000` and the Vite development server proxies `/api` requests. For production, configure `VITE_API_URL` in the frontend build environment to the API origin if it is hosted on a different origin; configure the backend `CORS_ORIGIN` to allow the public website origin. Successful submissions are stored and return a quotation reference. Email delivery depends on the backend SMTP configuration and is handled separately from saving the request.
+
+The form accepts up to five optional attachments, with a 5 MB per-file limit. Submitted contact details, service location, requirements, and attachments are stored by the quotation backend; see the privacy policy and `server/README.md`.
 
 Bangla localization and detailed current scope remain to be confirmed for Events Management, R.S Trading Corporation, Dairy Farm-1, Land Keeping, Export & Import, and First Class Contractor. The source profile additionally lists Green Heaven Trading and Green Heaven All Kinds of Supplier without detailed descriptions; outsourcing information is limited to a manpower-provision statement.
