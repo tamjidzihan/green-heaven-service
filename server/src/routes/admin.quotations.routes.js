@@ -36,5 +36,11 @@ router.get(
   validateRequest,
   controller.downloadAttachment,
 );
+router.delete(
+  "/:id",
+  param("id").isInt({ min: 1 }),
+  validateRequest,
+  controller.remove,
+);
 
 module.exports = router;

@@ -9,12 +9,13 @@ web
 ## Users
 - **Primary users:** Businesses, organizations, property owners, and facility managers in Bangladesh seeking security personnel, cleaning/housekeeping, pest control, or residential property information.
 - **Secondary audiences:** Foreign firms seeking verified skilled and unskilled manpower (via Green Heaven Outsourcing), and prospective clients checking the company's broader group of listed business concerns.
-- **User job:** Evaluate Green Heaven Service's identity, documented operating practices, and service offerings; contact the company directly by phone/email or prepare a quotation enquiry.
+- **Internal users:** Green Heaven Service administrators reviewing incoming quotation requests, updating statuses, adding notes, checking activity logs, and downloading attachments through the separate admin dashboard (`admin/`).
+- **User job:** Public visitors evaluate Green Heaven Service's identity, documented operating practices, and service offerings, then contact the company directly by phone/email or submit a quotation request with optional attachments. Administrators triage, track, and respond to submitted quotations.
 
 ## Product Purpose
-Present Green Heaven Service accurately as a Bangladesh-based corporate service provider (established May 2019), organize its 11 divisions clearly—leading with core services (Security, Pest Control, Cleaning) and Rafi Real Estate—and convert prospective clients into direct enquiries by phone, email, or email-draft quotation requests.
+Present Green Heaven Service accurately as a Bangladesh-based corporate service provider (established May 2019), organize its 12 divisions clearly—leading with core services (Security, Pest Control, Cleaning) and Rafi Real Estate—and convert prospective clients into direct phone/email enquiries or tracked quotation requests backed by an Express/MySQL API and internal admin dashboard.
 
-Success means visitors can find accurate details for every division, verify company identity and contact information, and initiate an enquiry without misleading claims or broken flows.
+Success means visitors can find accurate details for every division, verify company identity and contact information, and submit a quotation request with a confirmed reference number—and administrators can securely manage those requests—without misleading claims or broken flows.
 
 ## Positioning
 - Established in May 2019 with trade license `TRAD/DNCC/020668/2023`, offering documented operational practices rather than generic promises: background checks and police verification for security recruitment, ex-Defence trainer-led security training, a stated seven-day cleaning staff training program, project coordinators, weekly site evaluations with quality-control sheets, standby cleaning staff, and site-specific pest-control methods.
@@ -24,14 +25,18 @@ Success means visitors can find accurate details for every division, verify comp
 
 ## Operating Context
 - **Market:** Bangladesh (head office: House- 2/1, Block-A, Lalmatia, Mohammadpur, Dhaka-1209, Bangladesh).
-- **Enquiry channel:** Direct `tel:` calls (Hotline `09697228400`, T&T `+8802223314766`, Mobile `+88 01711348400`), direct `mailto:` email (`info@greenheavenserviceltd.com`), and a client-side enquiry form that opens a pre-filled `mailto:` draft in the visitor's email app.
-- **Production deployment:** `https://greenheavenserviceltd.com/` hosted on Netlify (SPA fallback via `client/netlify.toml`).
-- **Source materials:** Company profile book (`data/Green Heven Service, Book-1.pdf`), Managing Director bio (`data/Managing Director.txt`), Managing Director portrait (`data/md_rabiul_karim.jpg`), and Rafi Real Estate profile (`data/Rafi Real Estat Ltd.txt`).
+- **Enquiry channel:** Direct `tel:` calls (Hotline `09697228400`, T&T `+8802223314766`, Mobile `+88 01711348400`), direct `mailto:` email (`info@greenheavenserviceltd.com`), and a quotation request form in `client/` that submits `multipart/form-data` (up to five optional attachments, 5 MB per file) to `POST /api/v1/quotations` on the Express/MySQL backend (`server/`). Saved requests return a quotation reference number; SMTP email delivery is optional and handled separately so email failures do not roll back stored requests.
+- **Product applications (monorepo root scope):**
+  - `client/` — public corporate website (React 18, TypeScript, Vite, Tailwind CSS v4, React Router v7), deployed to `https://greenheavenserviceltd.com/` on Netlify (SPA fallback via `client/netlify.toml`).
+  - `server/` — independent quotation and administrator API (Express 5, MySQL 8, Sequelize 6, HTTP-only cookie JWT auth, Multer, Nodemailer). Requires `VITE_API_URL` on the frontend when hosted on a different origin and `CORS_ORIGIN` on the backend.
+  - `admin/` — separate internal administrator dashboard (React 18, Vite, React Router v7; dev port `5174`, proxying `/api` to `http://localhost:5000`) for dashboard overview, quotation statistics, filtering/listing quotations, status updates, internal notes, activity logs, and authenticated attachment downloads.
+- **Source materials:** Company profile book (`data/Green Heven Service, Book-1.pdf`), Managing Director bio (`data/Managing Director.txt`), Managing Director portrait (`data/md_rabiul_karim.jpg`), Rafi Real Estate profile (`data/Rafi Real Estat Ltd.txt`), and supplemental service briefs (`data/new_data.txt`, `data/new_data_25_12_2026.txt`, `data/new_data_27_12_2026.txt`).
 
 ## Capabilities and Constraints
-- **Current public routes:** `/`, `/about`, `/services`, `/services/:slug` (11 divisions with legacy slug aliases supported), `/quality-safety`, `/contact`, `/privacy-policy`, and `*` (404).
-- **Confirmed contact & enquiry constraint:** Enquiries remain a client-side `mailto:` email draft with no server backend yet. Never display a false "sent successfully" state.
-- **Planned client portal (`/login`, `/register`):** Authentication routes and UI are in the codebase and planned as a client portal, currently pending backend API integration (`VITE_AUTH_API_URL` / `VITE_API_URL`). When unconfigured, auth actions must truthfully report `BACKEND_UNAVAILABLE`.
+- **Current public routes:** `/`, `/about`, `/services`, `/services/:slug` (12 divisions with legacy slug aliases supported), `/quality-safety`, `/contact`, `/privacy-policy`, and `*` (404).
+- **Quotation backend & truthfulness constraint:** The quotation form submits to `server/` (`POST /api/v1/quotations`, requiring at least email or phone, plus customer name, service category, service location, message, and optional company name, subject, and up to five 5 MB attachments). Only display a submitted confirmation with a reference number after the API responds successfully; surface real connection or validation errors otherwise.
+- **Admin dashboard security constraints:** Administrator routes use HTTP-only access/refresh cookies, bcrypt password hashing, rate limiting, restricted CORS origins, Helmet headers, parameterized Sequelize queries, allowlisted upload MIME types/size limits, and authenticated attachment downloads. There is no public administrator registration endpoint; the initial super administrator is seeded manually.
+- **Planned client portal (`/login`, `/register`):** Customer authentication routes and UI are in the `client/` codebase and planned as a client portal, currently pending customer-auth backend integration (`VITE_AUTH_API_URL`). When unconfigured, auth actions must truthfully report `BACKEND_UNAVAILABLE`.
 - **12 divisions in exact sequence:**
   1. Rafi Real Estate (`/services/rafi-real-estate`) — confirmed profile and featured project `Rafi Shwapno Kutir`
   2. Green Heaven Security Service (`/services/green-heaven-security-service`) — confirmed primary service
@@ -49,7 +54,7 @@ Success means visitors can find accurate details for every division, verify comp
 - **Open / undecided decisions:**
   - Bangla localization (undecided / potential future phase; initial release is English only).
   - Detailed current scope for the two remaining unconfirmed divisions (R.S Trading Corporation, Export & Import) plus additional profile mentions (`Green Heaven Trading`, `Green Heaven All Kinds of Supplier`).
-  - Backend integration for enquiries and client portal authentication.
+  - Backend integration for customer-facing client portal authentication (`/login`, `/register`); SMTP configuration for optional quotation email notifications in production.
   - Approval of any real client testimonials, case studies, client logos, or project photographs.
 
 ## Brand Commitments
@@ -66,6 +71,7 @@ Success means visitors can find accurate details for every division, verify comp
 
 ## Evidence on Hand
 - **Confirmed company documents:** `data/Green Heven Service, Book-1.pdf`, `data/Managing Director.txt`, `data/Rafi Real Estat Ltd.txt`.
+- **Supplemental source briefs:** `data/new_data.txt`, `data/new_data_25_12_2026.txt` (Event Management & Corporate Services profile), `data/new_data_27_12_2026.txt` (Green Heaven Land Keeping profile). *(Note: the two December 2026 briefs contain a typo in the email address, `info@greenheavenserciceltd.com`; keep the confirmed `info@greenheavenserviceltd.com`.)*
 - **Confirmed portrait & project assets:** `client/public/assets/md_rabiul_karim.jpg` (MD portrait), `client/public/assets/rafi-shwapno-kutir.png` (Rafi Shwapno Kutir project), `client/public/assets/greenheavenservice_logo.svg` (official logo).
 - **Decorative stock imagery:** Locally stored hero images in `client/public/assets/` (e.g., `security-hero.jpg`, `cleaning-hero.jpg`, `facility-hero.jpg`, `landscaping-hero.jpg`, `dairy-hero.jpg`) — decorative stock only, not depictions of actual Green Heaven Service staff, customers, or projects.
 - **Absences / not approved (do NOT fabricate or present as verified):**

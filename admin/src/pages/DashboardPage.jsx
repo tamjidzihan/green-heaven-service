@@ -2,29 +2,36 @@ import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Clock3, ReceiptText, Send, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
-
-const statusLabels = {
-  pending: "Pending",
-  under_review: "Under review",
-  contacted: "Contacted",
-  quotation_sent: "Quotation sent",
-  approved: "Approved",
-  rejected: "Rejected",
-  completed: "Completed",
-};
+import {
+  formatMonthFull,
+  formatMonthLabel,
+  formatStatus,
+} from "../constants/quotations";
 
 export default function DashboardPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api("/api/v1/admin/dashboard/overview")
+    const controller = new AbortController();
+    api("/api/v1/admin/dashboard/overview", { signal: controller.signal })
       .then((body) => setData(body.data))
-      .catch((requestError) => setError(requestError.message));
+      .catch((requestError) => {
+        if (requestError.name !== "AbortError") {
+          setError(requestError.message);
+        }
+      });
+    return () => controller.abort();
   }, []);
 
   if (error) return <div className="page-alert" role="alert">{error}</div>;
-  if (!data) return <div className="page-loading" role="status">Loading dashboard…</div>;
+  if (!data) {
+    return (
+      <div aria-busy="true" className="page-loading" role="status">
+        Loading dashboard…
+      </div>
+    );
+  }
 
   const cards = [
     { label: "Total requests", value: data.counts.total, icon: ReceiptText, tone: "green" },
@@ -41,47 +48,73 @@ export default function DashboardPage() {
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Overview</p>
           <h1>Quotation dashboard</h1>
+          <p className="page-subtitle">Summary of incoming requests and recent activity.</p>
         </div>
-        <Link className="secondary-button" to="/quotations">View all quotations <ArrowRight size={16} /></Link>
+        <Link className="secondary-button" to="/quotations">
+          View all quotations <ArrowRight aria-hidden="true" size={16} />
+        </Link>
       </div>
 
-      <div className="metric-grid">
+      <section aria-label="Quotation metrics" className="metric-grid">
         {cards.map((card) => (
           <article className="metric-card" key={card.label}>
-            <span className={`metric-icon metric-icon--${card.tone}`}><card.icon size={19} /></span>
+            <span aria-hidden="true" className={`metric-icon metric-icon--${card.tone}`}>
+              <card.icon size={19} />
+            </span>
             <div>
               <strong>{card.value}</strong>
               <span>{card.label}</span>
             </div>
           </article>
         ))}
-      </div>
+      </section>
 
       <div className="dashboard-grid">
         <section className="panel recent-panel">
           <div className="panel-heading">
-            <div>
-              <p className="eyebrow">Latest activity</p>
-              <h2>Recent quotations</h2>
-            </div>
-            <Link className="text-button" to="/quotations">View all <ArrowRight size={15} /></Link>
+            <h2>Recent quotations</h2>
+            <Link className="text-button" to="/quotations">
+              View all <ArrowRight aria-hidden="true" size={15} />
+            </Link>
           </div>
           {data.recent.length === 0 ? (
-            <div className="empty-state">No quotation requests have been submitted.</div>
+            <div className="empty-state">
+              <p>No quotation requests have been submitted yet.</p>
+            </div>
           ) : (
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Reference</th><th>Customer</th><th>Service</th><th>Status</th><th /></tr></thead>
+                <caption className="sr-only">Recent quotation requests</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Service</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span className="sr-only">Action</span></th>
+                  </tr>
+                </thead>
                 <tbody>
                   {data.recent.map((quotation) => (
                     <tr key={quotation.id}>
-                      <td><strong>{quotation.referenceNumber}</strong></td>
+                      <td className="tabular-nums"><strong>{quotation.referenceNumber}</strong></td>
                       <td>{quotation.customerName}</td>
                       <td>{quotation.serviceCategory}</td>
-                      <td><span className={`status-badge status-badge--${quotation.status}`}>{statusLabels[quotation.status]}</span></td>
-                      <td><Link className="row-action" to={`/quotations/${quotation.id}`}>View</Link></td>
+                      <td>
+                        <span className={`status-badge status-badge--${quotation.status}`}>
+                          {formatStatus(quotation.status)}
+                        </span>
+                      </td>
+                      <td>
+                        <Link
+                          aria-label={`View quotation ${quotation.referenceNumber}`}
+                          className="row-action"
+                          to={`/quotations/${quotation.id}`}
+                        >
+                          View
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -91,15 +124,25 @@ export default function DashboardPage() {
         </section>
 
         <section className="panel chart-panel">
-          <div className="panel-heading"><div><p className="eyebrow">Distribution</p><h2>Requests by service</h2></div></div>
+          <div className="panel-heading">
+            <h2>Requests by service</h2>
+            <span className="panel-meta">Top 6</span>
+          </div>
           {data.categoryStatistics.length === 0 ? (
-            <div className="empty-state">No category data yet.</div>
+            <div className="empty-state">
+              <p>No category data yet.</p>
+            </div>
           ) : (
             <div className="category-bars">
               {data.categoryStatistics.slice(0, 6).map((item) => (
                 <div className="category-row" key={item.serviceCategory}>
-                  <div><span>{item.serviceCategory}</span><strong>{item.count}</strong></div>
-                  <span className="bar-track"><i style={{ width: `${(Number(item.count) / maxCategory) * 100}%` }} /></span>
+                  <div>
+                    <span>{item.serviceCategory}</span>
+                    <strong>{item.count}</strong>
+                  </div>
+                  <span aria-hidden="true" className="bar-track">
+                    <i style={{ width: `${(Number(item.count) / maxCategory) * 100}%` }} />
+                  </span>
                 </div>
               ))}
             </div>
@@ -107,19 +150,53 @@ export default function DashboardPage() {
         </section>
 
         <section className="panel trend-panel">
-          <div className="panel-heading"><div><p className="eyebrow">Last 12 months</p><h2>Request trend</h2></div></div>
+          <div className="panel-heading">
+            <h2>Request trend</h2>
+            <span className="panel-meta">Last 12 months</span>
+          </div>
           {data.monthlyTrend.length === 0 ? (
-            <div className="empty-state">No monthly data yet.</div>
-          ) : (
-            <div className="trend-bars">
-              {data.monthlyTrend.map((item) => (
-                <div className="trend-column" key={item.month}>
-                  <span className="trend-value">{item.count}</span>
-                  <i style={{ height: `${Math.max(12, (Number(item.count) / maxMonth) * 100)}%` }} />
-                  <span>{item.month.slice(5)}</span>
-                </div>
-              ))}
+            <div className="empty-state">
+              <p>No monthly data yet.</p>
             </div>
+          ) : (
+            <>
+              <div aria-hidden="true" className="trend-bars">
+                {data.monthlyTrend.map((item) => {
+                  const count = Number(item.count);
+                  const heightPercent = count === 0 ? 0 : Math.max(8, (count / maxMonth) * 100);
+                  return (
+                    <div className="trend-column" key={item.month}>
+                      <span className="trend-value">{count}</span>
+                      <div className="trend-bar-area">
+                        <div
+                          className={`trend-bar${count === 0 ? " trend-bar--zero" : ""}`}
+                          style={{ height: `${heightPercent}%` }}
+                          title={`${formatMonthFull(item.month)}: ${count}`}
+                        />
+                      </div>
+                      <span className="trend-label">{formatMonthLabel(item.month)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <table className="sr-only">
+                <caption>Monthly quotation request counts over the last 12 months</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">Requests</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.monthlyTrend.map((item) => (
+                    <tr key={item.month}>
+                      <td>{formatMonthFull(item.month)}</td>
+                      <td>{item.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           )}
         </section>
       </div>

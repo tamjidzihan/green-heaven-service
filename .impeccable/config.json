@@ -1,3 +1,15 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-28T10:33:43.490Z",
+        "reason": "\\ Sanctioned project typeface: Geist Variable is specified in docs/Design.md and client/src/styles/globals.css\\"
+      }
+    ]
+  }
 }

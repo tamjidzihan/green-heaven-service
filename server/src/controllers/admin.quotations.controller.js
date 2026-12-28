@@ -195,4 +195,70 @@ async function downloadAttachment(req, res, next) {
   }
 }
 
-module.exports = { list, details, updateStatus, addNote, activity, downloadAttachment };
+async function remove(req, res, next) {
+  const transaction = await sequelize.transaction();
+  try {
+    const quotation = await Quotation.findByPk(req.params.id, {
+      include: [
+        {
+          model: Attachment,
+          as: "attachments",
+          attributes: ["id", "filePath"],
+        },
+      ],
+      transaction,
+    });
+    if (!quotation) {
+      throw new AppError("Quotation was not found.", 404, "QUOTATION_NOT_FOUND");
+    }
+
+    const root = path.resolve(process.cwd(), env.uploadDir);
+    const attachmentPaths = (quotation.attachments || [])
+      .map((item) => path.resolve(item.filePath))
+      .filter((absPath) => absPath.startsWith(`${root}${path.sep}`));
+
+    const deletedMeta = {
+      id: quotation.id,
+      referenceNumber: quotation.referenceNumber,
+    };
+
+    await QuotationActivity.destroy({
+      where: { quotationId: quotation.id },
+      transaction,
+    });
+    await Attachment.destroy({
+      where: { quotationId: quotation.id },
+      transaction,
+    });
+    await quotation.destroy({ transaction });
+    await transaction.commit();
+
+    // Remove attachment files from disk after the DB delete succeeds.
+    await Promise.all(
+      attachmentPaths.map((absPath) =>
+        fs.promises.unlink(absPath).catch((err) => {
+          if (err && err.code !== "ENOENT") {
+            console.error(`Failed to delete attachment file ${absPath}:`, err.message);
+          }
+        }),
+      ),
+    );
+
+    return success(res, { deleted: true, ...deletedMeta });
+  } catch (error) {
+    if (!transaction.finished) {
+      await transaction.rollback();
+    }
+    return next(error);
+  }
+}
+
+module.exports = {
+  list,
+  details,
+  updateStatus,
+  addNote,
+  activity,
+  downloadAttachment,
+  remove,
+};

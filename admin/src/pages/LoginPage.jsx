@@ -1,84 +1,288 @@
-import { useState } from "react";
-import { ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertCircle, ArrowRight, HelpCircle, Loader2, Mail, Phone, X } from "lucide-react";
 import { api } from "../api";
+import { AuthFormField } from "../components/auth/AuthFormField";
+import { PasswordField } from "../components/auth/PasswordField";
+import { company } from "../data/company";
+import { useToast } from "../hooks/useToast";
 
 export default function LoginPage({ onLogin }) {
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const toast = useToast();
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [generalError, setGeneralError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const forgotTriggerRef = useRef(null);
+  const modalRef = useRef(null);
 
-  async function submit(event) {
-    event.preventDefault();
-    setError("");
-    setLoading(true);
-    const form = new FormData(event.currentTarget);
+  const closeForgotModal = useCallback(() => {
+    setShowForgotModal(false);
+    window.setTimeout(() => forgotTriggerRef.current?.focus(), 0);
+  }, []);
+
+  useEffect(() => {
+    if (!showForgotModal) return undefined;
+
+    const modal = modalRef.current;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusables = modal ? Array.from(modal.querySelectorAll(focusableSelector)) : [];
+    focusables[0]?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeForgotModal();
+        return;
+      }
+
+      if (event.key !== "Tab" || focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [showForgotModal, closeForgotModal]);
+
+  const validateForm = () => {
+    const errors = {};
+    const email = formData.email.trim();
+
+    if (!email) {
+      errors.email = "Email address is required.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = "Please enter a valid email address.";
+    }
+
+    if (!formData.password) {
+      errors.password = "Password is required.";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setGeneralError("");
+
+    if (!validateForm() || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
     try {
       const body = await api("/api/v1/auth/login", {
         method: "POST",
         body: JSON.stringify({
-          email: form.get("email"),
-          password: form.get("password"),
+          email: formData.email.trim(),
+          password: formData.password,
         }),
+      });
+      toast.success(`Welcome back, ${body.data.admin.name}.`, {
+        title: "Signed in",
       });
       onLogin(body.data.admin);
     } catch (requestError) {
-      setError(requestError.message);
+      if (requestError.status === 429) {
+        setGeneralError("Too many sign-in attempts. Please wait a few minutes and try again.");
+      } else if (requestError.status === 0) {
+        setGeneralError("Unable to reach the server. Check your connection and try again.");
+      } else {
+        setGeneralError(requestError.message || "Sign in failed. Please check your credentials and try again.");
+      }
+      if (requestError.details && typeof requestError.details === "object") {
+        setFieldErrors((prev) => ({ ...prev, ...requestError.details }));
+      }
+      // Preserve email, clear password for security
+      setFormData((prev) => ({ ...prev, password: "" }));
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
-  }
+  };
 
   return (
-    <main className="login-page">
-      <section className="login-brand-panel" aria-label="Green Heaven Service">
-        <div className="login-brand">
-          <img alt="Green Heaven Service" src="/greenheavenservice_logo.svg" />
-          <div>
-            <strong>Green Heaven</strong>
-            <span>Service</span>
+    <>
+      <div className="auth-card">
+        <div className="auth-card__header">
+          <h1 className="auth-card__title">Welcome back</h1>
+          <p className="auth-card__subtitle">
+            Sign in with your administrator credentials to manage quotations.
+          </p>
+        </div>
+
+        {generalError && (
+          <div aria-live="assertive" className="auth-alert auth-alert--error" role="alert">
+            <AlertCircle aria-hidden="true" className="auth-alert__icon" size={18} />
+            <div className="auth-alert__content">
+              <p className="auth-alert__title">Sign In Notice</p>
+              <p className="auth-alert__message">{generalError}</p>
+            </div>
           </div>
-        </div>
-        <div className="login-brand-copy">
-          <p>Administration</p>
-          <h1>Secure quotation management.</h1>
-          <span>Review enquiries, coordinate responses, and keep every customer conversation organized.</span>
-        </div>
-      </section>
-      <section className="login-form-panel">
-        <form className="login-form" onSubmit={submit}>
-          <div className="login-form-icon"><LockKeyhole size={21} /></div>
-          <p className="eyebrow">Authorized access</p>
-          <h2>Sign in to your account</h2>
-          <p className="login-form-description">Use the administrator credentials assigned to you.</p>
-          {error && <div className="form-alert" role="alert">{error}</div>}
-          <label htmlFor="email">
-            Email address
-            <input autoComplete="username" id="email" name="email" required type="email" />
-          </label>
-          <label htmlFor="password">
-            Password
-            <span className="password-control">
-              <input
-                autoComplete="current-password"
-                id="password"
-                name="password"
-                required
-                type={showPassword ? "text" : "password"}
-              />
+        )}
+
+        <form className="auth-form" noValidate onSubmit={handleSubmit}>
+          <AuthFormField
+            autoComplete="username"
+            disabled={isSubmitting}
+            error={fieldErrors.email}
+            icon={Mail}
+            id="login-email"
+            label="Email address"
+            name="email"
+            onChange={(e) => {
+              setFormData((prev) => ({ ...prev, email: e.target.value }));
+              if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+            }}
+            placeholder="admin@greenheavenserviceltd.com"
+            required
+            type="email"
+            value={formData.email}
+          />
+
+          <PasswordField
+            actionRight={
               <button
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((value) => !value)}
+                className="auth-link-text auth-link-text--sm"
+                onClick={() => {
+                  setForgotEmail(formData.email);
+                  setShowForgotModal(true);
+                }}
+                ref={forgotTriggerRef}
                 type="button"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                Forgot password?
               </button>
-            </span>
-          </label>
-          <button className="primary-button" disabled={loading} type="submit">
-            {loading ? "Signing in…" : "Sign in"} <ArrowRight size={17} />
+            }
+            autoComplete="current-password"
+            disabled={isSubmitting}
+            error={fieldErrors.password}
+            id="login-password"
+            label="Password"
+            name="password"
+            onChange={(e) => {
+              setFormData((prev) => ({ ...prev, password: e.target.value }));
+              if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+            }}
+            placeholder="••••••••••••"
+            required
+            value={formData.password}
+          />
+
+          <button
+            className="button button--frost auth-submit-btn"
+            disabled={isSubmitting}
+            type="submit"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 aria-hidden="true" className="auth-spinner" size={17} />
+                <span>Signing in...</span>
+              </>
+            ) : (
+              <>
+                <span>Sign in</span>
+                <ArrowRight aria-hidden="true" size={16} />
+              </>
+            )}
           </button>
         </form>
-      </section>
-    </main>
+
+        <div className="auth-card__footer">
+          <p className="auth-card__footer-text">
+            Authorized administrators only. Accounts are provisioned internally.
+          </p>
+        </div>
+      </div>
+
+      {showForgotModal && (
+        <div
+          aria-labelledby="forgot-password-title"
+          aria-modal="true"
+          className="auth-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closeForgotModal();
+            }
+          }}
+          role="dialog"
+        >
+          <div className="auth-modal" ref={modalRef}>
+            <div className="auth-modal__header">
+              <div className="auth-modal__title-row">
+                <HelpCircle aria-hidden="true" className="auth-modal__icon" size={20} />
+                <h2 className="auth-modal__title" id="forgot-password-title">
+                  Password Recovery
+                </h2>
+              </div>
+              <button
+                aria-label="Close dialog"
+                className="auth-modal__close"
+                onClick={closeForgotModal}
+                type="button"
+              >
+                <X aria-hidden="true" size={18} />
+              </button>
+            </div>
+
+            <div className="auth-modal__body">
+              <p className="auth-modal__message">
+                Self-service password reset is not enabled for administrator accounts. Contact your system administrator or email support to request assistance.
+              </p>
+              <div className="auth-modal__input-group">
+                <label className="auth-field-label" htmlFor="recovery-email">
+                  Registered Email
+                </label>
+                <input
+                  className="auth-input"
+                  id="recovery-email"
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  placeholder="admin@greenheavenserviceltd.com"
+                  type="email"
+                  value={forgotEmail}
+                />
+              </div>
+
+              <div className="auth-modal__support-note">
+                <Phone aria-hidden="true" size={14} />
+                <span>
+                  Urgent assistance: Call hotline{" "}
+                  <a href={`tel:${company.hotline}`}>{company.hotline}</a>
+                </span>
+              </div>
+
+              <div className="auth-modal__actions">
+                <button
+                  className="button button--glass"
+                  onClick={closeForgotModal}
+                  type="button"
+                >
+                  Cancel
+                </button>
+                <a
+                  className="button button--frost"
+                  href={`mailto:${company.email}?subject=${encodeURIComponent("Admin password recovery assistance")}&body=${encodeURIComponent(`Please help me recover access to my Green Heaven admin account. Registered email: ${forgotEmail || "not provided"}`)}`}
+                >
+                  <Mail aria-hidden="true" size={16} />
+                  Email support
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

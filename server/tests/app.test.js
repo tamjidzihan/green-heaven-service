@@ -38,3 +38,23 @@ test("unknown routes use the centralized 404 response", async () => {
     );
   }
 });
+
+test("deleting an admin quotation requires authentication", async () => {
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  const address = server.address();
+
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:${address.port}/api/v1/admin/quotations/1`,
+      { method: "DELETE" },
+    );
+    assert.equal(response.status, 401);
+    const body = await response.json();
+    assert.equal(body.success, false);
+  } finally {
+    await new Promise((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+  }
+});
