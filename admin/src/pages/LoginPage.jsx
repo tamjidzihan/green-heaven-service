@@ -146,7 +146,7 @@ export default function LoginPage({ onLogin }) {
               setFormData((prev) => ({ ...prev, email: e.target.value }));
               if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
             }}
-            placeholder="admin@greenheavenserviceltd.com"
+            placeholder="user@example.com"
             required
             type="email"
             value={formData.email}
