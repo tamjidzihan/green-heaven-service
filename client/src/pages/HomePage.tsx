@@ -16,7 +16,7 @@ import { ScrollReveal } from "../components/common/ScrollReveal";
 import { SectionHeading } from "../components/common/SectionHeading";
 import { Seo } from "../components/common/Seo";
 import { ManagingDirectorSection } from "../components/sections/ManagingDirectorSection";
-import { ServiceCard } from "@/components/services/ServiceCard";
+import { ServiceCard } from "../components/services/ServiceCard";
 import { useHeroParallax } from "../hooks/useHeroParallax";
 import { company } from "../data/company";
 import { services } from "../data/services";
@@ -162,9 +162,8 @@ export function HomePage() {
                   aria-pressed={index === activeHeroIndex}
                   aria-label={`Slide ${index + 1}: ${slide.title}`}
                   title={slide.title}
-                  className={`hero-indicator-dot${
-                    index === activeHeroIndex ? " hero-indicator-dot--active" : ""
-                  }`}
+                  className={`hero-indicator-dot${index === activeHeroIndex ? " hero-indicator-dot--active" : ""
+                    }`}
                   onClick={() => setActiveHeroIndex(index)}
                 />
               ))}
