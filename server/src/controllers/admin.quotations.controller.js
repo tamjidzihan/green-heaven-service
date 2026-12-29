@@ -11,6 +11,7 @@ const {
 const AppError = require("../utils/AppError");
 const { success } = require("../utils/response");
 const env = require("../config/env");
+const logger = require("../utils/logger");
 const statuses = require("../models/Quotation").statuses;
 
 async function list(req, res, next) {
@@ -238,7 +239,11 @@ async function remove(req, res, next) {
       attachmentPaths.map((absPath) =>
         fs.promises.unlink(absPath).catch((err) => {
           if (err && err.code !== "ENOENT") {
-            console.error(`Failed to delete attachment file ${absPath}:`, err.message);
+            logger.error("Failed to delete attachment file", {
+              path: absPath,
+              quotationId: deletedMeta.id,
+              error: err,
+            });
           }
         }),
       ),

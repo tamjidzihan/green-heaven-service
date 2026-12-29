@@ -1,5 +1,6 @@
 const nodemailer = require("nodemailer");
 const env = require("../config/env");
+const logger = require("../utils/logger");
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -73,11 +74,16 @@ async function sendQuotationEmails(quotation) {
           </div>
         `,
       }).catch((error) => {
-        console.error("[email-admin]", error.message);
+        logger.error("Failed to send admin quotation notification email", {
+          referenceNumber: quotation.referenceNumber,
+          error,
+        });
       }),
     );
   } else {
-    console.warn("[email-admin] ADMIN_NOTIFICATION_EMAIL is not configured.");
+    logger.warn("ADMIN_NOTIFICATION_EMAIL is not configured", {
+      referenceNumber: quotation.referenceNumber,
+    });
   }
 
   if (quotation.email) {
@@ -96,7 +102,11 @@ async function sendQuotationEmails(quotation) {
           </div>
         `,
       }).catch((error) => {
-        console.error("[email-customer]", error.message);
+        logger.error("Failed to send customer confirmation email", {
+          referenceNumber: quotation.referenceNumber,
+          recipient: quotation.email,
+          error,
+        });
       }),
     );
   }

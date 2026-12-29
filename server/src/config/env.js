@@ -55,4 +55,11 @@ module.exports = {
   uploadDir: process.env.UPLOAD_DIR || "uploads",
   maxUploadSizeMb: Number(process.env.MAX_UPLOAD_SIZE_MB || 5),
   maxUploadFiles: Number(process.env.MAX_UPLOAD_FILES || 5),
+  log: {
+    dir: process.env.LOG_DIR || "logs",
+    level: process.env.LOG_LEVEL || (process.env.NODE_ENV === "production" ? "info" : "debug"),
+    format: process.env.LOG_FORMAT || "text",
+    retentionDays: Math.max(1, Number(process.env.LOG_RETENTION_DAYS || 14) || 14),
+    logHealth: process.env.LOG_HEALTH === "true",
+  },
 };
