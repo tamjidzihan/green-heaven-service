@@ -70,6 +70,52 @@ test("logger writes app/error daily logs, filters levels, and prunes expired fil
   }
 });
 
+test("logger hides http metadata in development text console but keeps it in log files", () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "ghs-logger-http-"));
+  const captured = [];
+  const originalWrite = process.stdout.write.bind(process.stdout);
+  process.stdout.write = (chunk) => {
+    captured.push(String(chunk));
+    return true;
+  };
+
+  try {
+    const logger = createLogger({
+      nodeEnv: "development",
+      format: "text",
+      dir: tempDir,
+      level: "info",
+      toFile: true,
+      silentConsole: false,
+    });
+
+    const today = new Date().toISOString().slice(0, 10);
+    logger.http(
+      200,
+      "GET /api/v1/quotations 200",
+      {
+        requestId: "req-123",
+        responseTimeMs: 1.4,
+        ip: "::1",
+        contentLength: "90",
+        userAgent: "Mozilla/5.0",
+      },
+      { sync: true },
+    );
+
+    const consoleOutput = captured.join("");
+    const appLog = fs.readFileSync(path.join(tempDir, `app-${today}.log`), "utf8");
+
+    assert.match(consoleOutput, /GET \/api\/v1\/quotations 200/);
+    assert.doesNotMatch(consoleOutput, /requestId|responseTimeMs|userAgent|contentLength/);
+    assert.match(appLog, /requestId/);
+    assert.match(appLog, /userAgent/);
+  } finally {
+    process.stdout.write = originalWrite;
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
 test("responses include an X-Request-Id header for log tracing", async () => {
   const server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));

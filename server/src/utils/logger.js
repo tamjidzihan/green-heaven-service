@@ -155,14 +155,14 @@ function createLogger(options = {}) {
     }
   }
 
-  function write(level, message, meta, { sync = false } = {}) {
+  function write(level, message, meta, { sync = false, consoleMeta = true } = {}) {
     const severity = LEVELS[level] ?? LEVELS.info;
     if (severity < minLevel) return;
 
     const now = new Date();
     const timestamp = now.toISOString();
     const dateStamp = getDateStamp(now);
-    const line = formatLine({
+    const fileLine = formatLine({
       timestamp,
       level,
       message: String(message ?? ""),
@@ -171,15 +171,24 @@ function createLogger(options = {}) {
     });
 
     if (!silentConsole) {
+      const consoleLine = consoleMeta
+        ? fileLine
+        : formatLine({
+            timestamp,
+            level,
+            message: String(message ?? ""),
+            meta: undefined,
+            format,
+          });
       const stream = severity >= LEVELS.error ? process.stderr : process.stdout;
-      stream.write(`${line}\n`);
+      stream.write(`${consoleLine}\n`);
     }
 
     if (toFile) {
       pruneOldLogs(dateStamp);
-      appendToFile(`app-${dateStamp}.log`, line, sync);
+      appendToFile(`app-${dateStamp}.log`, fileLine, sync);
       if (severity >= LEVELS.error) {
-        appendToFile(`error-${dateStamp}.log`, line, sync);
+        appendToFile(`error-${dateStamp}.log`, fileLine, sync);
       }
     }
   }
@@ -194,13 +203,17 @@ function createLogger(options = {}) {
     info: (message, meta, opts) => write("info", message, meta, opts),
     warn: (message, meta, opts) => write("warn", message, meta, opts),
     error: (message, meta, opts) => write("error", message, meta, opts),
-    http: (statusCode, message, meta) => {
+    http: (statusCode, message, meta, opts = {}) => {
+      const mergedOpts = {
+        consoleMeta: format === "json" || nodeEnv === "production",
+        ...opts,
+      };
       if (statusCode >= 500) {
-        write("error", message, meta);
+        write("error", message, meta, mergedOpts);
       } else if (statusCode >= 400) {
-        write("warn", message, meta);
+        write("warn", message, meta, mergedOpts);
       } else {
-        write("info", message, meta);
+        write("info", message, meta, mergedOpts);
       }
     },
     sanitize,
