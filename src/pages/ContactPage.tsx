@@ -1,18 +1,69 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { PageIntro } from "../components/common/PageIntro";
+import { QuotationCaptcha } from "../components/common/QuotationCaptcha";
 import { ScrollReveal } from "../components/common/ScrollReveal";
 import { Seo } from "../components/common/Seo";
 import { company } from "../data/company";
 import { services } from "../data/services";
-import { submitQuotation, type QuotationSubmission } from "../services/quotationService";
+import {
+  fetchQuotationCaptcha,
+  QuotationApiError,
+  submitQuotation,
+  type CaptchaChallenge,
+  type QuotationSubmission,
+} from "../services/quotationService";
+
+const INTERACTION_COOKIE_NAME = "ghs_q_human";
+
+function markBrowserInteractionCookie() {
+  if (typeof document === "undefined") return;
+  document.cookie = `${INTERACTION_COOKIE_NAME}=1; path=/; max-age=1800; SameSite=Lax`;
+}
 
 export function ContactPage() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submission, setSubmission] = useState<QuotationSubmission | null>(null);
+  const [captcha, setCaptcha] = useState<CaptchaChallenge | null>(null);
+  const [captchaAnswer, setCaptchaAnswer] = useState("");
+  const [captchaLoading, setCaptchaLoading] = useState(false);
+  const [captchaError, setCaptchaError] = useState("");
+  const [cookiesEnabled] = useState(() =>
+    typeof navigator !== "undefined" ? navigator.cookieEnabled !== false : true,
+  );
   const contactRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const interactedRef = useRef(false);
+
+  const loadCaptcha = useCallback(async () => {
+    setCaptchaLoading(true);
+    setCaptchaError("");
+    setCaptchaAnswer("");
+    try {
+      const challenge = await fetchQuotationCaptcha();
+      setCaptcha(challenge);
+    } catch (error) {
+      setCaptcha(null);
+      setCaptchaError(
+        error instanceof Error
+          ? error.message
+          : "Could not load the security verification code. Please try again.",
+      );
+    } finally {
+      setCaptchaLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCaptcha();
+  }, [loadCaptcha]);
+
+  const handleUserInteraction = () => {
+    if (interactedRef.current) return;
+    interactedRef.current = true;
+    markBrowserInteractionCookie();
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,6 +79,17 @@ export function ContactPage() {
       return;
     }
 
+    if (!captcha?.captchaToken) {
+      setFormError("Please wait for the security verification code to load or refresh it.");
+      return;
+    }
+
+    if (!captchaAnswer.trim()) {
+      setFormError("Please enter the security verification code.");
+      return;
+    }
+
+    markBrowserInteractionCookie();
     setFormError("");
     setSubmission(null);
 
@@ -41,17 +103,28 @@ export function ContactPage() {
       return;
     }
 
+    formData.set("captchaToken", captcha.captchaToken);
+    formData.set("captchaAnswer", captchaAnswer.trim().toUpperCase());
+
     setIsSubmitting(true);
     try {
       const result = await submitQuotation(formData);
       setSubmission(result);
       formRef.current?.reset();
+      void loadCaptcha();
     } catch (error) {
       setFormError(
         error instanceof Error
           ? error.message
           : "Your request could not be submitted. Please try again or contact us by phone.",
       );
+      if (
+        error instanceof QuotationApiError &&
+        error.code &&
+        (error.code.startsWith("CAPTCHA_") || error.code === "BOT_DETECTED")
+      ) {
+        void loadCaptcha();
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -122,8 +195,11 @@ export function ContactPage() {
             aria-busy={isSubmitting}
             className="contact-form gh-reveal-item"
             onChange={() => {
+              handleUserInteraction();
               if (formError) setFormError("");
             }}
+            onFocus={handleUserInteraction}
+            onPointerDown={handleUserInteraction}
             onSubmit={handleSubmit}
             ref={formRef}
           >
@@ -240,6 +316,19 @@ export function ContactPage() {
                 type="file"
               />
             </label>
+            <QuotationCaptcha
+              answer={captchaAnswer}
+              challenge={captcha}
+              cookiesEnabled={cookiesEnabled}
+              disabled={isSubmitting}
+              isLoading={captchaLoading}
+              loadError={captchaError}
+              onAnswerChange={setCaptchaAnswer}
+              onRefresh={() => {
+                handleUserInteraction();
+                void loadCaptcha();
+              }}
+            />
             {formError && (
               <p className="form-error" id="contact-info-error" role="alert">
                 {formError}
