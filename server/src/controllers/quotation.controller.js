@@ -1,6 +1,43 @@
 const quotationService = require("../services/quotation.service");
 const { sendQuotationEmails } = require("../services/email.service");
 const { success } = require("../utils/response");
+const {
+  CAPTCHA_COOKIE_NAME,
+  VISITOR_COOKIE_NAME,
+  CAPTCHA_TTL_MS,
+  VISITOR_COOKIE_TTL_MS,
+  captchaCookieOptions,
+  createBrowserCookie,
+  verifyBrowserCookie,
+  createCaptchaChallenge,
+} = require("../utils/captcha");
+
+function getCaptcha(req, res) {
+  const challenge = createCaptchaChallenge({
+    userAgent: req.get("user-agent") || "",
+  });
+
+  res.setHeader("Cache-Control", "no-store");
+  res.cookie(
+    CAPTCHA_COOKIE_NAME,
+    challenge.cookieValue,
+    captchaCookieOptions(CAPTCHA_TTL_MS),
+  );
+
+  if (!verifyBrowserCookie(req.cookies?.[VISITOR_COOKIE_NAME])) {
+    res.cookie(
+      VISITOR_COOKIE_NAME,
+      createBrowserCookie(),
+      captchaCookieOptions(VISITOR_COOKIE_TTL_MS),
+    );
+  }
+
+  return success(res, {
+    captchaToken: challenge.token,
+    imageDataUrl: challenge.imageDataUrl,
+    expiresAt: challenge.expiresAt,
+  });
+}
 
 async function create(req, res, next) {
   try {
@@ -46,4 +83,4 @@ async function findByReference(req, res, next) {
   }
 }
 
-module.exports = { create, findByReference };
+module.exports = { getCaptcha, create, findByReference };

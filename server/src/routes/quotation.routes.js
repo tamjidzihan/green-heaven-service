@@ -2,6 +2,7 @@ const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const upload = require("../middleware/upload.middleware");
 const validateRequest = require("../middleware/validation.middleware");
+const { verifyQuotationCaptcha } = require("../middleware/captcha.middleware");
 const controller = require("../controllers/quotation.controller");
 const {
   publicQuotationValidation,
@@ -24,12 +25,29 @@ const submissionLimiter = rateLimit({
   },
 });
 
+const captchaLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many verification requests. Please try again later.",
+    },
+  },
+});
+
+router.get("/captcha", captchaLimiter, controller.getCaptcha);
+
 router.post(
   "/",
   submissionLimiter,
   upload.array("attachments", 5),
   publicQuotationValidation,
   validateRequest,
+  verifyQuotationCaptcha,
   controller.create,
 );
 

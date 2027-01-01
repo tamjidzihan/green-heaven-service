@@ -29,6 +29,10 @@ export function PrivacyPolicyPage() {
           <p>
             Submitted requests and attachments are stored by the systems Green Heaven Service configures to operate the quotation service. The company should set appropriate retention and access controls for its database, file storage, hosting, and email providers.
           </p>
+          <h2>Spam protection and cookies</h2>
+          <p>
+            To protect the quotation form from automated spam, the website displays a temporary verification code and sets essential verification cookies (<code>ghs_q_captcha</code>, <code>ghs_q_browser</code>, and <code>ghs_q_human</code>). These cookies are used only to confirm that submissions come from a real browser session and are not used for advertising or cross-site tracking.
+          </p>
           <h2>Website hosting</h2>
           <p>
             The website does not currently describe or configure analytics or advertising services. The hosting provider may process technical request data as part of serving the site; hosting-specific practices should be confirmed with the eventual provider.
