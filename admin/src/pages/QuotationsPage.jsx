@@ -223,7 +223,14 @@ export default function QuotationsPage() {
               <tbody>
                 {rows.map((quotation) => (
                   <tr key={quotation.id}>
-                    <td className="tabular-nums"><strong>{quotation.referenceNumber}</strong></td>
+                    <td className="tabular-nums">
+                        <Link
+                          aria-label={`View quotation ${quotation.referenceNumber}`}
+                          to={`/quotations/${quotation.id}`}
+                        >
+                          <strong>{quotation.referenceNumber}</strong>
+                        </Link>
+                      </td>
                     <td>
                       <strong>{quotation.customerName}</strong>
                       {quotation.companyName && <small>{quotation.companyName}</small>}

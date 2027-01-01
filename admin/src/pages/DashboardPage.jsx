@@ -99,7 +99,14 @@ export default function DashboardPage() {
                 <tbody>
                   {data.recent.map((quotation) => (
                     <tr key={quotation.id}>
-                      <td className="tabular-nums"><strong>{quotation.referenceNumber}</strong></td>
+                      <td className="tabular-nums">
+                        <Link
+                          aria-label={`View quotation ${quotation.referenceNumber}`}
+                          to={`/quotations/${quotation.id}`}
+                        >
+                           <strong>{quotation.referenceNumber}</strong>
+                        </Link>
+                        </td>
                       <td>{quotation.customerName}</td>
                       <td>{quotation.serviceCategory}</td>
                       <td>
